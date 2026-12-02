@@ -15,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -92,6 +93,12 @@
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Offline / Sync Queue Status Bar -->
+  <div id="offline-status-bar" class="hidden sticky top-0 z-40 px-4 py-2 text-xs font-semibold flex items-center justify-center gap-3 flex-wrap text-center shadow-sm">
+    <span id="offline-status-text">🟠 Đang ở chế độ Offline (mất mạng) — Bài làm của bạn vẫn được tự động lưu và chấm điểm bình thường.</span>
+    <button id="btn-flush-offline-queue" type="button" class="hidden px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-slate-900 text-[11px] font-bold transition">Đồng bộ ngay</button>
+  </div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -578,17 +585,17 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <i data-lucide="upload-cloud" class="w-4 h-4 text-slate-500"></i>
-                Hoặc tải lên file đề có sẵn (.docx / .txt / .json)
+                Hoặc tải lên file đề có sẵn (.pdf / .doc / .docx / .txt / .json)
               </h3>
 
-              <!-- File Dropzone -->
-              <label for="exam-file-input" class="block border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/40 rounded-2xl p-5 text-center cursor-pointer transition">
-                <input id="exam-file-input" type="file" accept=".docx,.txt,.json" class="hidden" />
+              <!-- File Dropzone (Click + Drag & Drop) -->
+              <label id="exam-file-dropzone" for="exam-file-input" class="block border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/40 rounded-2xl p-5 text-center cursor-pointer transition">
+                <input id="exam-file-input" type="file" accept=".pdf,.doc,.docx,.txt,.json" class="hidden" />
                 <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-2">
                   <i data-lucide="file-up" class="w-5 h-5"></i>
                 </div>
-                <div class="text-sm font-semibold text-slate-800">Kéo thả hoặc bấm để tải file đề (.docx, .txt, .json)</div>
-                <div id="upload-file-status" class="text-xs text-slate-500 mt-1">Tự động tách Câu 1, Câu 2..., đáp án A/B/C/D (đánh dấu * trước đáp án đúng)</div>
+                <div class="text-sm font-semibold text-slate-800">Kéo thả hoặc bấm để tải file đề (.pdf, .doc, .docx, .txt, .json)</div>
+                <div id="upload-file-status" class="text-xs text-slate-500 mt-1">Hỗ trợ PDF (kể cả OCR PDF scan bằng Gemini AI), Word .doc / .docx, tự tách câu hỏi &amp; đáp án A/B/C/D</div>
               </label>
 
               <!-- Raw Text Input -->
@@ -789,6 +796,10 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
               Khôi phục lịch sử
               <input id="input-restore-history" type="file" accept=".json" class="hidden" />
             </label>
+            <button id="btn-clear-submissions-top" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              Xóa danh sách HS
+            </button>
           </div>
         </div>
 
@@ -803,9 +814,15 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
 
         <!-- Full Submissions Table -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
             <h3 class="text-sm font-bold text-slate-900">Bảng điểm chi tiết &amp; Trạng thái Chứng nhận</h3>
-            <span id="analytics-count-badge" class="text-xs font-semibold text-slate-500">0 lượt nộp</span>
+            <div class="flex items-center gap-2.5">
+              <span id="analytics-count-badge" class="text-xs font-semibold text-slate-500">0 lượt nộp</span>
+              <button id="btn-clear-submissions" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Xóa danh sách
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -1056,6 +1073,10 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
             <button id="btn-send-cert-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
               <i data-lucide="mail" class="w-4 h-4"></i>
               Gửi chứng nhận PDF
+            </button>
+            <button id="btn-export-offline-sub" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition" title="Lưu file bài nộp để gửi giáo viên khi mất mạng lâu">
+              <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
+              Lưu bài Offline (.json)
             </button>
             <button id="btn-download-cert-pdf" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition">
               <i data-lucide="file-down" class="w-4 h-4"></i>
@@ -1478,9 +1499,100 @@ function jsonResponse(obj) {
         }
       }
 
+      // ---------- OFFLINE EXAM ENGINE (AUTO-SAVE DRAFT + SYNC QUEUE + ONLINE RECOVERY) ----------
+      const OFFLINE_QUEUE_KEY = 'engexam_offline_sync_queue_v1';
+      const OFFLINE_ATTEMPT_KEY = 'engexam_active_attempt_autosave_v1';
+
+      function getOfflineQueue() {
+        try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+      }
+      function setOfflineQueue(arr) {
+        try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(arr || [])); } catch (e) {}
+        updateOfflineBarUI();
+      }
+      function enqueueOfflinePayload(payload) {
+        const q = getOfflineQueue();
+        q.push({ payload, queuedAt: new Date().toISOString() });
+        setOfflineQueue(q);
+      }
+
+      function saveActiveAttemptSnapshot() {
+        if (!state.activeAttempt || !state.user) return;
+        try {
+          localStorage.setItem(OFFLINE_ATTEMPT_KEY, JSON.stringify({
+            studentName: state.user.fullName,
+            studentClass: state.user.className,
+            examId: state.activeAttempt.exam.id,
+            variantCode: state.activeAttempt.variantCode,
+            questions: state.activeAttempt.questions,
+            answers: state.activeAttempt.answers,
+            flags: state.activeAttempt.flags,
+            playCounts: state.activeAttempt.playCounts || {},
+            totalSec: state.activeAttempt.totalSec,
+            remainingSec: state.activeAttempt.remainingSec,
+            savedAt: Date.now()
+          }));
+        } catch (e) {}
+      }
+      function clearActiveAttemptSnapshot() {
+        try { localStorage.removeItem(OFFLINE_ATTEMPT_KEY); } catch (e) {}
+      }
+
+      function updateOfflineBarUI() {
+        const bar = $('offline-status-bar');
+        const txt = $('offline-status-text');
+        const btn = $('btn-flush-offline-queue');
+        if (!bar || !txt) return;
+        const isOnline = navigator.onLine !== false;
+        const qLen = getOfflineQueue().length;
+
+        if (!isOnline) {
+          bar.className = 'sticky top-0 z-40 px-4 py-2 text-xs font-semibold flex items-center justify-center gap-3 flex-wrap text-center shadow-sm bg-amber-500 text-slate-950';
+          txt.textContent = `🟠 Đang mất mạng (Chế độ làm bài Offline) — Bài làm tự động lưu trên máy${qLen ? ` • ${qLen} bài chờ đồng bộ khi có mạng` : ''}.`;
+          if (btn) btn.classList.add('hidden');
+        } else if (qLen > 0 && getSheetsUrl()) {
+          bar.className = 'sticky top-0 z-40 px-4 py-2 text-xs font-semibold flex items-center justify-center gap-3 flex-wrap text-center shadow-sm bg-emerald-600 text-white';
+          txt.textContent = `🟢 Đã có mạng trở lại! Có ${qLen} bài thi Offline đang chờ đẩy lên Google Sheets.`;
+          if (btn) btn.classList.remove('hidden');
+        } else {
+          bar.className = 'hidden';
+        }
+      }
+
+      async function flushOfflineSyncQueue(silent = false) {
+        const url = getSheetsUrl();
+        const queue = getOfflineQueue();
+        if (!url || !queue.length || navigator.onLine === false) return;
+        const remaining = [];
+        let syncedCount = 0;
+        for (const item of queue) {
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(item.payload)
+            });
+            if (resp.ok) syncedCount++;
+            else remaining.push(item);
+          } catch (e) {
+            remaining.push(item);
+          }
+        }
+        setOfflineQueue(remaining);
+        if (syncedCount > 0 && !silent) {
+          showToast(`✓ Đã tự động đồng bộ ${syncedCount} bài thi Offline lên Google Sheets!`, 'success');
+        }
+      }
+
       async function postToSheets(payload, silent = false) {
         const url = getSheetsUrl();
         if (!url || !url.startsWith('https://')) return false;
+        if (navigator.onLine === false) {
+          if (payload && payload.action === 'submit_exam') enqueueOfflinePayload(payload);
+          updateOfflineBarUI();
+          if (!silent) showToast('Đang mất mạng — bài nộp đã được lưu an toàn và sẽ tự đồng bộ khi có mạng!', 'warning');
+          return false;
+        }
         try {
           const resp = await fetch(url, {
             method: 'POST',
@@ -1495,7 +1607,8 @@ function jsonResponse(obj) {
           }
           throw new Error(data.error || 'Phản hồi không hợp lệ');
         } catch (err) {
-          updateSheetsStatusUI(`Không thể gửi dữ liệu tới Google Sheets (${err.message}). Dữ liệu vẫn được lưu an toàn cục bộ.`, false);
+          if (payload && payload.action === 'submit_exam') enqueueOfflinePayload(payload);
+          updateSheetsStatusUI(`Mất kết nối tới Google Sheets (${err.message}). Dữ liệu đã lưu cục bộ và đưa vào hàng đợi tự động đồng bộ.`, false);
           if (!silent) showToast('Lỗi đồng bộ Google Sheets — kiểm tra lại URL Web App (quyền Anyone).', 'error');
           return false;
         }
@@ -3419,32 +3532,214 @@ ${actionSteps.join('\n')}`
         });
       }
 
-      // ---------- TEACHER CREATE & SHUFFLE EXAM ----------
-      $('exam-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
+      // ---------- TEACHER CREATE & SHUFFLE EXAM (PDF + DOC + DOCX + TXT + JSON + DRAG & DROP) ----------
+      let lastUploadedPdfBase64 = '';
+      let lastUploadedFileName = '';
+
+      async function extractTextFromPdfBuffer(arrayBuffer) {
+        if (!window.pdfjsLib) throw new Error('Thư viện PDF.js chưa tải xong.');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pageLines = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          // Gom các mảnh chữ theo dòng dựa trên tọa độ trục Y (sai số 3pt) rồi sắp theo trục X
+          const rows = [];
+          content.items.forEach((item) => {
+            const str = (item.str || '').replace(/\u00a0/g, ' ');
+            if (!str.trim()) return;
+            const x = item.transform ? item.transform[4] : 0;
+            const y = item.transform ? item.transform[5] : 0;
+            let row = rows.find((r) => Math.abs(r.y - y) <= 3.5);
+            if (!row) {
+              row = { y, items: [] };
+              rows.push(row);
+            }
+            row.items.push({ x, str, w: item.width || 0 });
+          });
+          rows.sort((a, b) => b.y - a.y);
+          rows.forEach((r) => {
+            r.items.sort((a, b) => a.x - b.x);
+            let line = '';
+            let prevEnd = null;
+            r.items.forEach((it) => {
+              if (prevEnd !== null) {
+                const gap = it.x - prevEnd;
+                if (gap > 16) line += '   ';
+                else if (gap > 2 && !line.endsWith(' ') && !it.str.startsWith(' ')) line += ' ';
+              }
+              line += it.str;
+              prevEnd = it.x + it.w;
+            });
+            const cleaned = line.trim();
+            if (cleaned) pageLines.push(cleaned);
+          });
+        }
+        return pageLines.join('\n');
+      }
+
+      async function extractTextFromLegacyDoc(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        // 1. Nếu là file .docx bị đổi đuôi sang .doc (chữ ký ZIP: PK 0x50 0x4B)
+        if (bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && window.mammoth) {
+          const res = await mammoth.convertToHtml({ arrayBuffer });
+          return convertDocxHtmlToMarkedText(res.value);
+        }
+        // 2. Nếu là file HTML-Word (.doc xuất từ Web / Word Save As HTML / chính App này)
+        const utf8Preview = new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(0, 4096));
+        if (/<html|<body|<table|<p[\s>]|urn:schemas-microsoft-com:office:word/i.test(utf8Preview)) {
+          const fullHtml = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+          return convertDocxHtmlToMarkedText(fullHtml);
+        }
+        // 3. File Word 97-2003 nhị phân (OLE2 D0 CF 11 E0): trích xuất chuỗi văn bản UTF-16LE (có dấu tiếng Việt) và lọc chuỗi sạch
+        const utf16Text = new TextDecoder('utf-16le', { fatal: false }).decode(bytes);
+        const chunks = utf16Text.match(/[\u0020-\u007E\u00C0-\u024F\u1E00-\u1EFF\r\n\t]{12,}/g) || [];
+        // Lọc bỏ metadata hệ thống của OLE2 (Root Entry, WordDocument, Microsoft Word, Times New Roman...)
+        const filtered = chunks
+          .map((c) => c.replace(/\r/g, '\n').trim())
+          .filter((c) => c.length >= 12 && !/(Root Entry|WordDocument|CompObj|SummaryInformation|Normal\.dotm|Times New Roman|Calibri|Cambria|Microsoft Word|HYPERLINK)/i.test(c));
+        if (filtered.length) {
+          return filtered.join('\n');
+        }
+        // Fallback ASCII/Latin1 nếu văn bản chỉ dùng bảng mã đơn byte
+        const latinText = new TextDecoder('windows-1252', { fatal: false }).decode(bytes);
+        const asciiChunks = latinText.match(/[\x20-\x7E\r\n\t]{15,}/g) || [];
+        return asciiChunks
+          .filter((c) => !/(Root Entry|WordDocument|CompObj|SummaryInformation|Microsoft Word)/i.test(c))
+          .join('\n');
+      }
+
+      async function callGeminiWithPdfBase64(apiKey, base64Pdf, prompt) {
+        if (!discoveredModelsCache.length) await discoverLiveGeminiModels(apiKey);
+        const models = getOrderedGeminiModels();
+        let lastErr = '';
+        for (const model of models) {
+          try {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { inline_data: { mime_type: 'application/pdf', data: base64Pdf } },
+                    { text: prompt }
+                  ]
+                }],
+                generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+              })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const cleaned = rawOut.replace(/```json|```/gi, '').trim();
+              let arr = null;
+              try {
+                const parsed = JSON.parse(cleaned);
+                arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : null);
+              } catch (pe) {
+                const m = cleaned.match(/\[[\s\S]*\]/);
+                if (m) arr = JSON.parse(m[0]);
+              }
+              if (Array.isArray(arr) && arr.length) { lastUsedGeminiModel = model; return { ok: true, items: arr, model }; }
+            } else {
+              const errData = await resp.json().catch(() => ({}));
+              if (!lastErr) lastErr = `[${model}] ${errData?.error?.message || 'HTTP ' + resp.status}`;
+            }
+          } catch (e) {
+            if (!lastErr) lastErr = e.message || 'Lỗi mạng';
+          }
+        }
+        return { ok: false, error: lastErr };
+      }
+
+      function arrayBufferToBase64(buffer) {
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      async function handleUploadedExamFile(file) {
         if (!file) return;
         const ext = file.name.split('.').pop().toLowerCase();
-        $('upload-file-status').textContent = `Đang đọc file: ${file.name}...`;
+        lastUploadedFileName = file.name;
+        lastUploadedPdfBase64 = '';
+        $('upload-file-status').textContent = `Đang đọc & nhận dạng nội dung từ "${file.name}"...`;
+
         try {
           let extracted = '';
-          if (ext === 'docx' && window.mammoth) {
+          if (ext === 'pdf') {
+            const buf = await file.arrayBuffer();
+            if (file.size <= 12 * 1024 * 1024) {
+              lastUploadedPdfBase64 = arrayBufferToBase64(buf);
+            }
+            extracted = await extractTextFromPdfBuffer(buf.slice(0));
+            // Nếu PDF là file scan (ảnh chụp không có lớp chữ), tự động gọi Gemini AI đọc OCR nếu có API Key
+            if (extracted.trim().length < 40) {
+              const apiKey = loadLocalGeminiKey() || ($('ai-gemini-apikey') ? $('ai-gemini-apikey').value.trim() : '');
+              if (apiKey && lastUploadedPdfBase64) {
+                $('upload-file-status').textContent = `Phát hiện "${file.name}" là PDF dạng ảnh scan — đang dùng Gemini AI đọc trực tiếp...`;
+                const ocrPrompt = `You are a strict English exam digitizer. Read EVERY page of this PDF exam and extract EVERY SINGLE question verbatim into a strict JSON array. Preserve passages, arrangement sentences a-b-c-d, writing prompts, and options A/B/C/D. Determine answerIndex (0-3) and concise Vietnamese explanation. Keys: "skill", "qType" ("mcq"|"writing"|"speaking"), "minWords", "passage", "audioScript", "ipaText", "audioAccent", "text", "options", "answerIndex", "explanation". Return ONLY the raw JSON array.`;
+                const resPdf = await callGeminiWithPdfBase64(apiKey, lastUploadedPdfBase64, ocrPrompt);
+                if (resPdf.ok) {
+                  state.draftQuestions = resPdf.items.map((q, i) => ({
+                    id: 'pdfai-' + Date.now() + '-' + i,
+                    skill: q.skill || 'Reading',
+                    qType: ['writing', 'speaking'].includes(q.qType) ? q.qType : 'mcq',
+                    minWords: Number(q.minWords) || 80,
+                    passage: q.passage || '',
+                    audioScript: q.audioScript || '',
+                    ipaText: q.ipaText || '',
+                    audioAccent: q.audioAccent || 'female-gb',
+                    audioDataUrl: '',
+                    audioFileName: '',
+                    text: q.text || '',
+                    options: ['writing', 'speaking'].includes(q.qType) ? [] : (Array.isArray(q.options) && q.options.length ? q.options : ['A', 'B', 'C', 'D']),
+                    answerIndex: Number(q.answerIndex) || 0,
+                    explanation: q.explanation || ''
+                  }));
+                  if (!$('cfg-title').value.trim()) $('cfg-title').value = file.name.replace(/\.[^/.]+$/, '');
+                  renderDraftQuestions();
+                  $('upload-file-status').textContent = `✓ Gemini AI (${resPdf.model}) đã đọc PDF scan "${file.name}" — trích xuất ${state.draftQuestions.length} câu hỏi!`;
+                  if ($('file-structure-summary')) {
+                    $('file-structure-summary').classList.remove('hidden');
+                    $('file-structure-summary').textContent = `Cấu trúc PDF scan (${state.draftQuestions.length} câu): ${summarizeExamStructure(state.draftQuestions)}`;
+                  }
+                  showToast(`Gemini AI đã đọc xong PDF scan (${state.draftQuestions.length} câu)!`, 'success');
+                  return;
+                }
+              }
+              $('upload-file-status').textContent = `File "${file.name}" là PDF dạng ảnh scan (không có văn bản chọn được). Hãy nạp Gemini API Key rồi bấm "AI Nhận dạng chuẩn file" để AI đọc OCR tự động!`;
+              showToast('PDF dạng ảnh scan — hãy nạp Gemini API Key rồi bấm "AI Nhận dạng chuẩn file"!', 'warning');
+              return;
+            }
+          } else if (ext === 'docx' && window.mammoth) {
             const buf = await file.arrayBuffer();
             const res = await mammoth.convertToHtml({ arrayBuffer: buf });
             extracted = convertDocxHtmlToMarkedText(res.value);
+          } else if (ext === 'doc') {
+            const buf = await file.arrayBuffer();
+            extracted = await extractTextFromLegacyDoc(buf);
           } else if (ext === 'json') {
             const txt = await file.text();
             const data = JSON.parse(txt);
-            if (Array.isArray(data.questions)) {
-              state.draftQuestions = data.questions;
+            const qs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+            if (qs.length) {
+              state.draftQuestions = qs;
               if (data.title) $('cfg-title').value = data.title;
               renderDraftQuestions();
-              $('upload-file-status').textContent = `Đã nạp ${data.questions.length} câu hỏi từ ${file.name}`;
-              showToast(`Đã tải thành công ${data.questions.length} câu hỏi từ JSON!`, 'success');
+              $('upload-file-status').textContent = `Đã nạp ${qs.length} câu hỏi từ ${file.name}`;
+              showToast(`Đã tải thành công ${qs.length} câu hỏi từ JSON!`, 'success');
               return;
             }
           } else {
             extracted = await file.text();
           }
+
           $('raw-exam-text').value = extracted;
           const parsed = parseRawExamText(extracted);
           state.draftQuestions = parsed;
@@ -3456,16 +3751,52 @@ ${actionSteps.join('\n')}`
           $('upload-file-status').textContent = `Đã đọc "${file.name}" — nhận diện chuẩn ${parsed.length} câu hỏi.`;
           if ($('file-structure-summary')) {
             $('file-structure-summary').classList.toggle('hidden', !parsed.length);
-            $('file-structure-summary').textContent = parsed.length ? `Cấu trúc file đính kèm: ${structSummary}` : '';
+            $('file-structure-summary').textContent = parsed.length
+              ? `Cấu trúc file "${file.name}" (${parsed.length} câu): ${structSummary}`
+              : '';
           }
-          showToast(`Đã nhận dạng ${parsed.length} câu hỏi đúng cấu trúc file!`, parsed.length ? 'success' : 'warning');
+          showToast(
+            parsed.length
+              ? `Đã nhận dạng ${parsed.length} câu hỏi từ "${file.name}"!`
+              : `Đã đọc nội dung "${file.name}" — hãy bấm "AI Nhận dạng chuẩn file" để AI bóc tách tự động!`,
+            parsed.length ? 'success' : 'warning'
+          );
         } catch (err) {
-          $('upload-file-status').textContent = 'Không thể đọc file này. Vui lòng thử định dạng .docx hoặc .txt.';
-          showToast('Lỗi khi đọc file đề thi.', 'error');
+          $('upload-file-status').textContent = `Lỗi khi đọc "${file.name}": ${err.message || 'Định dạng không hỗ trợ'}.`;
+          showToast('Không thể đọc file này. Vui lòng thử file .pdf, .doc, .docx hoặc .txt.', 'error');
         }
+      }
+
+      $('exam-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleUploadedExamFile(file);
+        e.target.value = '';
       });
 
-            // ---------- GEMINI API HELPER (LOCAL KEY STORAGE + 2.5-FLASH / 2.0-FLASH) ----------
+      // Hỗ trợ kéo thả (Drag & Drop) trực tiếp file .pdf, .doc, .docx, .txt, .json vào khung
+      const dropzone = $('exam-file-dropzone');
+      if (dropzone) {
+        ['dragenter', 'dragover'].forEach((evt) => {
+          dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('border-indigo-500', 'bg-indigo-100/70');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('border-indigo-500', 'bg-indigo-100/70');
+          });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) handleUploadedExamFile(f);
+        });
+      }
+
+      // ---------- GEMINI API HELPER (LOCAL KEY STORAGE + 2.5-FLASH / 2.0-FLASH) ----------
       const LOCAL_GEMINI_KEY_STORAGE = 'engexam_local_gemini_api_key_v1';
 
       function loadLocalGeminiKey() {
@@ -4559,7 +4890,39 @@ Giải thích: Kịch bản nghe nêu rõ địa điểm "in the school library"
       // Nút AI Nhận dạng chuẩn cấu trúc file đính kèm (dùng Gemini API nếu có key, hoặc Smart AI Parser v2 giữ nguyên cấu trúc)
       $('btn-ai-parse-file').addEventListener('click', async () => {
         const raw = $('raw-exam-text').value.trim();
-        if (!raw) { showToast('Vui lòng tải file đề (.docx/.txt) hoặc dán nội dung đề trước!', 'warning'); return; }
+        if (!raw && !lastUploadedPdfBase64) { showToast('Vui lòng tải file đề (.pdf/.doc/.docx/.txt) hoặc dán nội dung đề trước!', 'warning'); return; }
+        const apiKeyCheck = loadLocalGeminiKey() || ($('ai-gemini-apikey') ? $('ai-gemini-apikey').value.trim() : '');
+        if (!raw && lastUploadedPdfBase64 && apiKeyCheck) {
+          const sumBox = $('file-structure-summary');
+          if (sumBox) { sumBox.classList.remove('hidden'); sumBox.textContent = `✨ Gemini AI đang đọc trực tiếp file PDF "${lastUploadedFileName}"...`; }
+          const ocrPrompt = `You are a strict English exam digitizer. Extract EVERY SINGLE question verbatim from this PDF exam into a strict JSON array. Keys: "skill", "qType" ("mcq"|"writing"|"speaking"), "minWords", "passage", "audioScript", "ipaText", "audioAccent", "text", "options", "answerIndex", "explanation". Return ONLY the raw JSON array.`;
+          const pdfRes = await callGeminiWithPdfBase64(apiKeyCheck, lastUploadedPdfBase64, ocrPrompt);
+          if (pdfRes.ok) {
+            state.draftQuestions = pdfRes.items.map((q, i) => ({
+              id: 'pdfai-' + Date.now() + '-' + i,
+              skill: q.skill || 'Reading',
+              qType: ['writing', 'speaking'].includes(q.qType) ? q.qType : 'mcq',
+              minWords: Number(q.minWords) || 80,
+              passage: q.passage || '',
+              audioScript: q.audioScript || '',
+              ipaText: q.ipaText || '',
+              audioAccent: q.audioAccent || 'female-gb',
+              audioDataUrl: '',
+              audioFileName: '',
+              text: q.text || '',
+              options: ['writing', 'speaking'].includes(q.qType) ? [] : (Array.isArray(q.options) && q.options.length ? q.options : ['A', 'B', 'C', 'D']),
+              answerIndex: Number(q.answerIndex) || 0,
+              explanation: q.explanation || ''
+            }));
+            renderDraftQuestions();
+            if (sumBox) sumBox.textContent = `✓ Gemini (${pdfRes.model}) đã nhận dạng ${state.draftQuestions.length} câu từ PDF: ${summarizeExamStructure(state.draftQuestions)}`;
+            showToast(`Gemini AI đã nhận dạng ${state.draftQuestions.length} câu từ PDF!`, 'success');
+            return;
+          } else {
+            showToast(`Lỗi đọc PDF bằng Gemini: ${pdfRes.error}`, 'error');
+            return;
+          }
+        }
         const apiKey = $('ai-gemini-apikey') ? $('ai-gemini-apikey').value.trim() : '';
         const sumBox = $('file-structure-summary');
         if (sumBox) {
@@ -5253,10 +5616,13 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                   : `<span class="text-xs text-slate-400">Chưa đạt chuẩn</span>`
                 }
               </td>
-              <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                <button data-sub-detail="${s.id}" type="button" class="sub-detail-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Lịch sử bài</button>
-                <button data-sub-ai="${s.id}" type="button" class="sub-ai-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Nhận xét AI</button>
-                <button data-sub-cert="${s.id}" type="button" class="sub-cert-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">PDF Chứng nhận</button>
+              <td class="px-4 py-3 text-right">
+                <div class="flex items-center justify-end flex-wrap gap-1.5">
+                  <button data-sub-detail="${s.id}" type="button" class="sub-detail-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Lịch sử bài</button>
+                  <button data-sub-ai="${s.id}" type="button" class="sub-ai-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Nhận xét AI</button>
+                  <button data-sub-cert="${s.id}" type="button" class="sub-cert-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">PDF Chứng nhận</button>
+                  <button data-sub-del="${s.id}" type="button" class="sub-del-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑 Xóa</button>
+                </div>
               </td>
             </tr>
           `;
@@ -5328,7 +5694,50 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
             }}
           ]);
         }));
+        tbody.querySelectorAll('.sub-del-btn').forEach((b) => b.addEventListener('click', () => {
+          const id = b.dataset.subDel;
+          const s = state.submissions.find((x) => x.id === id);
+          if (!s) return;
+          openModal('Xác nhận xóa bài nộp học sinh', `<p>Bạn có chắc chắn muốn xóa kết quả của học sinh <strong>${escapeHtml(s.studentName)}</strong> (Lớp ${escapeHtml(s.studentClass)} — ${s.score.toFixed(1)}đ) khỏi bảng điểm không?</p>`, [
+            { label: 'Hủy', variant: 'secondary', onClick: closeModal },
+            { label: 'Xóa học sinh này', variant: 'danger', onClick: () => {
+              state.submissions = state.submissions.filter((x) => x.id !== id);
+              saveState();
+              postToSheets({ action: 'push_all', exams: state.exams, submissions: state.submissions, teachers: state.teacherAccounts }, true);
+              closeModal();
+              renderTeacherAnalytics();
+              showToast(`Đã xóa kết quả của ${s.studentName}.`, 'info');
+            }}
+          ]);
+        }));
       }
+
+      $('btn-clear-submissions-top').addEventListener('click', () => $('btn-clear-submissions').click());
+
+      $('btn-clear-submissions').addEventListener('click', () => {
+        const filterVal = $('analytics-exam-filter').value || 'all';
+        const targetList = filterVal === 'all' ? state.submissions : state.submissions.filter((s) => s.examId === filterVal);
+        if (!targetList.length) {
+          showToast('Danh sách học sinh hiện đang trống.', 'info');
+          return;
+        }
+        const scopeLabel = filterVal === 'all' ? `toàn bộ ${targetList.length} lượt học sinh` : `${targetList.length} lượt học sinh thuộc đề thi đang lọc`;
+        openModal('Xác nhận xóa danh sách học sinh', `<p>Bạn có chắc chắn muốn xóa <strong class="text-rose-600">${scopeLabel}</strong> khỏi bảng điểm không?</p><p class="text-xs text-slate-500 mt-2">Mẹo: Bạn có thể bấm "Sao lưu lịch sử" trước khi xóa nếu muốn giữ lại bản lưu dự phòng.</p>`, [
+          { label: 'Hủy', variant: 'secondary', onClick: closeModal },
+          { label: 'Xóa toàn bộ danh sách', variant: 'danger', onClick: () => {
+            if (filterVal === 'all') {
+              state.submissions = [];
+            } else {
+              state.submissions = state.submissions.filter((s) => s.examId !== filterVal);
+            }
+            saveState();
+            postToSheets({ action: 'push_all', exams: state.exams, submissions: state.submissions, teachers: state.teacherAccounts }, true);
+            closeModal();
+            renderTeacherAnalytics();
+            showToast('Đã xóa sạch danh sách học sinh trong bảng điểm!', 'success');
+          }}
+        ]);
+      });
 
       $('analytics-exam-filter').addEventListener('change', renderTeacherAnalytics);
 
@@ -5714,7 +6123,9 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
             const qi = Number(btn.dataset.pickQ);
             const oi = Number(btn.dataset.pickO);
             state.activeAttempt.answers[qi] = oi;
+            saveActiveAttemptSnapshot();
             renderTakingQuestions();
+            saveActiveAttemptSnapshot();
             updateTakingProgress();
           });
         });
@@ -5956,6 +6367,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         };
 
         state.submissions.unshift(submission);
+        clearActiveAttemptSnapshot();
         state.activeAttempt = null;
         state.activeResult = submission;
         state.solutionFilter = 'all';
@@ -6262,6 +6674,28 @@ ${txt.trim()}`;
         }
       }
 
+            $('btn-export-offline-sub').addEventListener('click', () => {
+        if (!state.activeResult) return;
+        const blob = new Blob([JSON.stringify({ exportedOffline: true, submission: state.activeResult }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Bai_Nop_Offline_${state.activeResult.studentName.replace(/\s+/g, '_')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã lưu file bài nộp Offline (.json)! Bạn có thể gửi file này cho giáo viên nếu mất mạng lâu.', 'success');
+      });
+
+      $('btn-flush-offline-queue').addEventListener('click', () => flushOfflineSyncQueue(false));
+      window.addEventListener('online', () => {
+        updateOfflineBarUI();
+        flushOfflineSyncQueue(false);
+      });
+      window.addEventListener('offline', () => {
+        updateOfflineBarUI();
+        showToast('Mất kết nối mạng — đã tự động chuyển sang chế độ làm bài Offline!', 'warning');
+      });
+
       $('btn-download-cert-pdf').addEventListener('click', () => {
         if (state.activeResult) downloadCertificatePDF(state.activeResult);
       });
@@ -6440,6 +6874,15 @@ ${txt.trim()}`;
             }
           });
         });
+        updateOfflineBarUI();
+        if (navigator.onLine !== false && getOfflineQueue().length > 0) {
+          flushOfflineSyncQueue(true);
+        }
+        try {
+          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !location.hostname.includes('googleusercontent')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        } catch (e) {}
         if (window.lucide) lucide.createIcons();
       });
     })();
