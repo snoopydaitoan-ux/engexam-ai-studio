@@ -545,12 +545,12 @@
                   <div class="sm:col-span-5">
                     <label for="ai-gemini-model" class="block text-[11px] font-semibold text-slate-600 mb-1">Chọn Model AI Gemini</label>
                     <select id="ai-gemini-model" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-semibold text-indigo-950 outline-none focus:border-indigo-500">
-                      <option value="auto">✨ Tự động (2.5 Flash → 2.5 Pro → 2.0 Flash)</option>
-                      <option value="gemini-2.5-flash" selected>⚡ Gemini 2.5 Flash (Nhanh &amp; Chuẩn)</option>
-                      <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro (Chuyên sâu IELTS / Chuyên Anh)</option>
-                      <option value="gemini-2.5-flash-lite">🚀 Gemini 2.5 Flash-Lite (Siêu nhanh, tiết kiệm)</option>
-                      <option value="gemini-2.0-flash">💎 Gemini 2.0 Flash (Ổn định)</option>
-                      <option value="gemini-2.0-flash-lite">🪶 Gemini 2.0 Flash-Lite (Nhẹ &amp; Ổn định)</option>
+                      <option value="auto" selected>✨ Tự động dò model mới nhất (Khuyên dùng)</option>
+                      <option value="gemini-3.5-flash-lite">🚀 Gemini 3.5 Flash-Lite (Mới nhất — Chuẩn AI Studio)</option>
+                      <option value="gemini-3.5-flash">⚡ Gemini 3.5 Flash (Nhanh &amp; Chất lượng cao)</option>
+                      <option value="gemini-3.5-pro">🧠 Gemini 3.5 Pro (Chuyên sâu IELTS / Chuyên Anh)</option>
+                      <option value="gemini-3.0-flash">💎 Gemini 3.0 Flash</option>
+                      <option value="gemini-2.5-flash">📚 Gemini 2.5 Flash (Tài khoản cũ)</option>
                     </select>
                   </div>
                   <div class="sm:col-span-7">
@@ -3468,11 +3468,52 @@ ${actionSteps.join('\n')}`
       const LOCAL_GEMINI_MODEL_STORAGE = 'engexam_local_gemini_model_v1';
       let lastUsedGeminiModel = '';
 
+      let discoveredModelsCache = [];
+
+      async function discoverLiveGeminiModels(apiKey) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+          if (!r.ok) return [];
+          const d = await r.json();
+          const list = (d.models || [])
+            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map((m) => (m.name || '').replace(/^models\//, ''))
+            .filter((name) => /^gemini-/i.test(name) && !/(embedding|tts|imagen|veo|robotics|computer-use)/i.test(name));
+          if (list.length) {
+            // Ưu tiên flash-lite / flash mới nhất lên đầu
+            list.sort((a, b) => {
+              const score = (n) => (n.includes('3.5') ? 40 : n.includes('3.') ? 30 : n.includes('2.5') ? 20 : 10) + (n.includes('flash') ? 5 : 0);
+              return score(b) - score(a);
+            });
+            discoveredModelsCache = list;
+            // Tự động nạp thêm các model sống thực tế vào dropdown chọn model
+            const sel = $('ai-gemini-model');
+            if (sel) {
+              const curVal = sel.value;
+              const existing = new Set(Array.from(sel.options).map((o) => o.value));
+              list.forEach((mName) => {
+                if (!existing.has(mName)) {
+                  const opt = document.createElement('option');
+                  opt.value = mName;
+                  opt.textContent = `✨ ${mName} (Tự dò từ AI Studio)`;
+                  sel.appendChild(opt);
+                }
+              });
+              sel.value = curVal;
+            }
+          }
+          return list;
+        } catch (e) {
+          return [];
+        }
+      }
+
       function getOrderedGeminiModels() {
-        const chosen = $('ai-gemini-model') ? $('ai-gemini-model').value : 'gemini-2.5-flash';
-        const all = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-lite'];
-        if (!chosen || chosen === 'auto') return all;
-        return [chosen, ...all.filter((m) => m !== chosen)];
+        const chosen = $('ai-gemini-model') ? $('ai-gemini-model').value : 'auto';
+        const defaults = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.5-pro', 'gemini-3.0-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+        const merged = [...new Set([...discoveredModelsCache, ...defaults])];
+        if (!chosen || chosen === 'auto') return merged;
+        return [chosen, ...merged.filter((m) => m !== chosen)];
       }
 
       if ($('ai-gemini-model')) {
@@ -3482,6 +3523,9 @@ ${actionSteps.join('\n')}`
       }
 
       async function callGeminiJsonArray(apiKey, prompt) {
+        if (!discoveredModelsCache.length) {
+          await discoverLiveGeminiModels(apiKey);
+        }
         const models = getOrderedGeminiModels();
         lastUsedGeminiModel = '';
         let lastErr = '';
