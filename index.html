@@ -2,7 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4f46e5" />
   <title>EngExam AI Studio — Hệ thống Thi & Chấm bài Tiếng Anh Thông minh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,6 +54,40 @@
     }
     .animate-fade {
       animation: fadeSlide 0.25s ease-out;
+    }
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 640px) {
+      #view-login {
+        padding: 0 !important;
+        min-height: 100dvh !important;
+        align-items: stretch !important;
+      }
+      #view-login > div {
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        min-height: 100dvh;
+      }
+      #view-teacher, #view-student, #view-admin {
+        min-height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      header {
+        padding-top: env(safe-area-inset-top);
+      }
+      main {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        padding-top: 1rem !important;
+      }
+      input, select, textarea {
+        font-size: 16px !important;
+      }
     }
   </style>
 </head>
@@ -257,6 +295,9 @@
           <button id="t-switch-student-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition" title="Chuyển sang giao diện Học sinh để thi thử">
             <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
             Thi thử (HS)
+          </button>
+          <button type="button" class="btn-toggle-fullscreen inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200 transition" title="Toàn màn hình">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
           </button>
           <button id="t-logout-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -499,9 +540,28 @@
                 </div>
               </div>
 
-              <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <input id="ai-gemini-apikey" type="password" placeholder="Gemini API Key (tùy chọn — để trống dùng AI tích hợp sẵn)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-indigo-500" />
-                <button id="btn-gemini-generate-exam" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2 shrink-0">
+              <div class="pt-1 space-y-2">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-5">
+                    <label for="ai-gemini-model" class="block text-[11px] font-semibold text-slate-600 mb-1">Chọn Model AI Gemini</label>
+                    <select id="ai-gemini-model" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-semibold text-indigo-950 outline-none focus:border-indigo-500">
+                      <option value="auto">✨ Tự động (2.5 Flash → 2.5 Pro → 2.0 Flash)</option>
+                      <option value="gemini-2.5-flash" selected>⚡ Gemini 2.5 Flash (Nhanh &amp; Chuẩn)</option>
+                      <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro (Chuyên sâu IELTS / Chuyên Anh)</option>
+                      <option value="gemini-2.5-flash-lite">🚀 Gemini 2.5 Flash-Lite (Siêu nhanh, tiết kiệm)</option>
+                      <option value="gemini-2.0-flash">💎 Gemini 2.0 Flash (Ổn định)</option>
+                      <option value="gemini-1.5-pro">📚 Gemini 1.5 Pro (Dự phòng học thuật)</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-7">
+                    <label for="ai-gemini-apikey" class="block text-[11px] font-semibold text-slate-600 mb-1">Gemini API Key (lưu riêng trên máy này)</label>
+                    <div class="flex gap-1.5">
+                      <input id="ai-gemini-apikey" type="password" placeholder="Dán khóa từ aistudio.google.com/apikey..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-indigo-500" />
+                      <button id="btn-save-gemini-key" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold transition shrink-0">Lưu khóa trên máy</button>
+                    </div>
+                  </div>
+                </div>
+                <button id="btn-gemini-generate-exam" type="button" class="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
                   <i data-lucide="sparkles" class="w-4 h-4"></i>
                   <span id="btn-gemini-gen-label">AI Gemini Soạn đề ngay</span>
                 </button>
@@ -659,12 +719,18 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
                 </div>
               </div>
 
-              <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-                <button id="btn-preview-shuffle" type="button" class="flex-1 py-2.5 px-4 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-semibold transition flex items-center justify-center gap-1.5">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                  Xem thử mã đề trộn
-                </button>
-                <button id="btn-publish-exam" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+              <div class="flex flex-col gap-2 pt-2">
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button id="btn-preview-shuffle" type="button" class="flex-1 py-2.5 px-3 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    Xem thử mã đề trộn
+                  </button>
+                  <button id="btn-export-draft-word" type="button" class="flex-1 py-2.5 px-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    Xuất file Word
+                  </button>
+                </div>
+                <button id="btn-publish-exam" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
                   <i data-lucide="rocket" class="w-4 h-4"></i>
                   Xuất bản đề thi online
                 </button>
@@ -875,6 +941,9 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
         <div class="flex items-center gap-2 shrink-0">
           <button id="s-nav-lobby" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition">Phòng thi</button>
           <button id="s-nav-history" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition">Lịch sử &amp; Chứng nhận</button>
+          <button type="button" class="btn-toggle-fullscreen inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 transition" title="Toàn màn hình">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          </button>
           <button id="s-logout-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Đăng xuất</span>
@@ -2027,43 +2096,95 @@ function jsonResponse(obj) {
         return (text || '').trim().split(/\s+/).filter(Boolean).length;
       }
 
+      // Bộ quét lỗi ngữ pháp & gợi ý nâng cấp từ vựng học thuật C1/Band 7.5+
+      const COMMON_ERROR_PATTERNS = [
+        { re: /\balso\b[^.!?]*\bbut\b|\balthough\b[^.!?]*\bbut\b/i, err: 'Lỗi thừa liên từ "Although ... but ..."', fix: 'Trong tiếng Anh chỉ dùng 1 liên từ: bỏ "but" sau mệnh đề "Although/Even though".' },
+        { re: /\bdiscuss about\b/i, err: 'Lỗi giới từ "discuss about"', fix: 'Động từ "discuss" là ngoại động từ → viết trực tiếp "discuss + N" (bỏ "about").' },
+        { re: /\bdepend of\b/i, err: 'Sai giới từ "depend of"', fix: 'Sửa thành "depend on / rely on".' },
+        { re: /\bin the other hand\b/i, err: 'Sai cụm từ nối "in the other hand"', fix: 'Sửa thành "on the other hand".' },
+        { re: /\bevery (students|people|teachers|schools|person)\b/i, err: 'Lỗi hòa hợp chủ ngữ với "every"', fix: 'Sau "every" dùng danh từ đếm được số ít: "every student / every teacher".' },
+        { re: /\bcan (to )?[a-z]+ed\b|\bshould to\b|\bmust to\b/i, err: 'Lỗi động từ khuyết thiếu + to/V-ed', fix: 'Sau modal verbs (can, should, must) luôn dùng động từ nguyên mẫu không "to" (V-inf).' },
+        { re: /\bmore easier\b|\bmore better\b/i, err: 'Lỗi so sánh hơn kép ("more easier / more better")', fix: 'Sửa thành "much easier" hoặc "far better".' },
+        { re: /\bthere have\b/i, err: 'Lỗi dịch word-by-word "there have"', fix: 'Sửa thành "there is / there are" để diễn tả sự tồn tại.' }
+      ];
+
+      const LEXICAL_UPGRADES = [
+        { re: /\bvery important\b/i, from: 'very important', to: 'paramount / indispensable / of utmost importance' },
+        { re: /\bvery good\b/i, from: 'very good', to: 'highly effective / beneficial / advantageous' },
+        { re: /\bvery bad\b/i, from: 'very bad', to: 'detrimental / counterproductive / adverse' },
+        { re: /\ba lot of\b|\blots of\b/i, from: 'a lot of / lots of', to: 'a wide range of / a considerable number of / numerous' },
+        { re: /\bi think\b/i, from: 'I think', to: 'From my perspective / It is arguable that / I am firmly convinced that' },
+        { re: /\bmore and more\b/i, from: 'more and more', to: 'an increasing number of / increasingly prevalent' },
+        { re: /\bbig problem\b/i, from: 'big problem', to: 'pressing issue / formidable challenge' },
+        { re: /\bhelp students\b/i, from: 'help students', to: 'empower learners / facilitate students’ academic growth' }
+      ];
+
+      function detectWritingIssuesAndUpgrades(text) {
+        const errors = [];
+        const upgrades = [];
+        COMMON_ERROR_PATTERNS.forEach((p) => {
+          if (p.re.test(text)) errors.push({ err: p.err, fix: p.fix });
+        });
+        LEXICAL_UPGRADES.forEach((u) => {
+          if (u.re.test(text)) upgrades.push({ from: u.from, to: u.to });
+        });
+        // Kiểm tra lỗi thiếu dấu phẩy sau từ nối đầu câu
+        if (/(?:^|[.!?]\s+)(However|Moreover|Furthermore|Therefore|Consequently)\s+[a-z]/m.test(text)) {
+          errors.push({ err: 'Thiếu dấu phẩy sau trạng từ liên kết đầu câu', fix: 'Thêm dấu phẩy ngay sau "However, / Moreover, / Therefore, ...".' });
+        }
+        return { errors, upgrades };
+      }
+
       function evaluateIeltsWritingAI(text, minWords = 80) {
         const clean = (text || '').trim();
         const words = countWords(clean);
         if (words < 10) {
           return {
             band: 0,
+            words,
             criteria: { TR: 0, CC: 0, LR: 0, GRA: 0 },
-            feedback: 'Bài viết còn quá ngắn hoặc bỏ trống (dưới 10 từ). Hãy triển khai đầy đủ mở bài, thân bài và kết bài để AI đánh giá chuẩn 4 tiêu chí IELTS.'
+            rubricDetails: null,
+            feedback: 'Bài viết còn quá ngắn hoặc bỏ trống (dưới 10 từ). Để được chấm chuẩn 4 tiêu chí IELTS (TR, CC, LR, GRA), hãy triển khai đủ Mở bài (Paraphrase + Thesis), Thân bài (luận điểm + ví dụ) và Kết bài.'
           };
         }
+
         const lower = clean.toLowerCase();
+        const paragraphs = clean.split(/\n+/).filter((p) => p.trim().length > 15);
         const sentences = clean.split(/[.!?]+/).filter((s) => s.trim().length > 4);
-        const avgSentLen = sentences.length ? words / sentences.length : words;
-        const uniqueRatio = new Set(lower.replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean)).size / Math.max(1, words);
-        const connectors = ['however', 'moreover', 'furthermore', 'although', 'despite', 'therefore', 'consequently', 'in addition', 'on the other hand', 'in conclusion', 'whereas', 'nevertheless', 'firstly', 'secondly'];
-        const academicVocab = ['artificial intelligence', 'personalize', 'independent', 'critical thinking', 'over-reliance', 'beneficial', 'drawback', 'significant', 'effectively', 'curriculum', 'enhance', 'perspective', 'balanced', 'argument', 'education', 'technology'];
+        const avgSentLen = sentences.length ? Math.round(words / sentences.length) : words;
+        const rawTokens = lower.replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
+        const uniqueRatio = new Set(rawTokens).size / Math.max(1, rawTokens.length);
 
-        const connHits = connectors.filter((c) => lower.includes(c)).length;
-        const vocabHits = academicVocab.filter((v) => lower.includes(v)).length;
+        const connectors = ['however', 'moreover', 'furthermore', 'although', 'despite', 'therefore', 'consequently', 'in addition', 'on the other hand', 'in conclusion', 'whereas', 'nevertheless', 'firstly', 'secondly', 'for instance', 'for example'];
+        const academicVocab = ['artificial intelligence', 'personalize', 'independent', 'critical thinking', 'over-reliance', 'beneficial', 'drawback', 'significant', 'effectively', 'curriculum', 'enhance', 'perspective', 'balanced', 'sustainable', 'environment', 'renewable', 'emissions', 'indispensable', 'detrimental', 'facilitate'];
+        const complexMarkers = ['which', 'that', 'although', 'while', 'whereas', 'because', 'if', 'not only', 'in order to', 'so that', 'whose'];
 
-        const tr = roundIeltsBand(4.5 + Math.min(2.5, (words / minWords) * 1.8) + (sentences.length >= 4 ? 0.8 : 0.2));
-        const cc = roundIeltsBand(4.5 + Math.min(2.5, connHits * 0.7) + (clean.includes('\n') ? 0.5 : 0));
-        const lr = roundIeltsBand(4.5 + Math.min(2.2, vocabHits * 0.45) + (uniqueRatio > 0.55 ? 0.8 : 0.3));
-        const gra = roundIeltsBand(4.5 + (avgSentLen >= 12 && avgSentLen <= 26 ? 1.5 : 0.7) + (lower.includes('which') || lower.includes('that') || lower.includes('although') || lower.includes('while') ? 1.0 : 0.3));
+        const usedConnectors = connectors.filter((c) => lower.includes(c));
+        const usedVocab = academicVocab.filter((v) => lower.includes(v));
+        const usedComplex = complexMarkers.filter((m) => lower.includes(m));
+        const { errors, upgrades } = detectWritingIssuesAndUpgrades(clean);
+
+        const tr = roundIeltsBand(4.5 + Math.min(2.5, (words / minWords) * 1.7) + (sentences.length >= 5 ? 0.8 : 0.2) + (paragraphs.length >= 2 ? 0.5 : 0));
+        const cc = roundIeltsBand(4.5 + Math.min(2.5, usedConnectors.length * 0.65) + (paragraphs.length >= 2 ? 0.7 : 0));
+        const lr = roundIeltsBand(4.5 + Math.min(2.0, usedVocab.length * 0.45) + (uniqueRatio > 0.58 ? 1.0 : 0.4) - Math.min(0.5, upgrades.length * 0.15));
+        const gra = roundIeltsBand(4.5 + (avgSentLen >= 13 && avgSentLen <= 25 ? 1.4 : 0.6) + Math.min(1.6, usedComplex.length * 0.4) - Math.min(1.0, errors.length * 0.35));
         const band = roundIeltsBand((tr + cc + lr + gra) / 4);
 
-        const tips = [];
-        if (words < minWords) tips.push(`Bài viết hiện có ${words} từ — nên mở rộng thêm lên tối thiểu ${minWords}–150 từ để phát triển trọn vẹn 2 luồng quan điểm.`);
-        if (connHits < 2) tips.push('Bổ sung thêm từ nối học thuật (However, On the other hand, Consequently, Furthermore) để tăng điểm Coherence & Cohesion.');
-        if (vocabHits < 3) tips.push('Tăng cường từ vựng học thuật chủ đề (e.g., "over-reliance", "foster independent thinking", "tailor-made feedback") để nâng Band Lexical Resource.');
-        if (!tips.length) tips.push('Bố cục mạch lạc, vốn từ học thuật và liên kết câu tốt! Bạn có thể thêm 1 ví dụ thực tế cụ thể để chạm Band 8.0+.');
+        const rubricDetails = {
+          TR: `Đạt ${tr.toFixed(1)} (${words} từ, ${paragraphs.length} đoạn). ${words < minWords ? `Cần mở rộng thêm tối thiểu ${minWords - words} từ để phát triển trọn vẹn luận điểm & ví dụ minh họa.` : 'Độ dài đạt chuẩn triển khai ý rõ ràng.'}`,
+          CC: `Đạt ${cc.toFixed(1)}. ${usedConnectors.length ? `Đã vận dụng từ nối: ${usedConnectors.slice(0, 5).join(', ')}.` : 'Chưa thấy từ nối học thuật rõ rệt.'} ${paragraphs.length < 2 ? 'Nên tách rõ đoạn Mở bài / Thân bài / Kết bài (Enter xuống dòng) để tăng điểm mạch lạc.' : 'Bố cục chia đoạn hợp lý.'}`,
+          LR: `Đạt ${lr.toFixed(1)} (Độ đa dạng từ vựng: ${Math.round(uniqueRatio * 100)}%). ${upgrades.length ? `Phát hiện ${upgrades.length} cụm từ phổ thông có thể nâng cấp sang học thuật C1.` : 'Vốn từ học thuật khá tốt, ít lặp từ.'}`,
+          GRA: `Đạt ${gra.toFixed(1)} (Độ dài câu TB: ${avgSentLen} từ, dùng ${usedComplex.length} cấu trúc câu phức). ${errors.length ? `Phát hiện ${errors.length} lỗi ngữ pháp cần sửa ngay bên dưới.` : 'Chưa phát hiện lỗi ngữ pháp cơ bản; nên thêm 1 câu bị động hoặc đảo ngữ (Not only...) để chạm Band 7.5+.'}`,
+          errors,
+          upgrades
+        };
 
         return {
           band,
           words,
           criteria: { TR: tr, CC: cc, LR: lr, GRA: gra },
-          feedback: `AI chấm IELTS Writing: Band ${band.toFixed(1)} (${words} từ) — TR: ${tr.toFixed(1)} | CC: ${cc.toFixed(1)} | LR: ${lr.toFixed(1)} | GRA: ${gra.toFixed(1)}. ${tips.join(' ')}`
+          rubricDetails,
+          feedback: `AI chấm IELTS Writing: Band ${band.toFixed(1)} (${words} từ) — TR ${tr.toFixed(1)} | CC ${cc.toFixed(1)} | LR ${lr.toFixed(1)} | GRA ${gra.toFixed(1)}.`
         };
       }
 
@@ -2073,28 +2194,43 @@ function jsonResponse(obj) {
         if (words < 8) {
           return {
             band: 0,
+            words,
             criteria: { FC: 0, LR: 0, GRA: 0, PR: 0 },
-            feedback: 'Chưa ghi nhận câu trả lời Speaking đủ dài (cần ít nhất 20–50 từ). Hãy bấm nút Thu âm Micro hoặc gõ câu trả lời tiếng Anh của bạn.'
+            rubricDetails: null,
+            feedback: 'Chưa ghi nhận câu trả lời Speaking đủ dài (cần tối thiểu 30–60 từ). Hãy bấm Thu âm Micro hoặc gõ câu trả lời tiếng Anh đầy đủ theo cấu trúc AREA (Answer – Reason – Example – Alternative).'
           };
         }
+
         const lower = clean.toLowerCase();
-        const discourse = ['actually', 'personally', 'well', 'for instance', 'for example', 'because', 'which', 'what i like most', 'in addition', 'overall', 'honestly', 'especially'];
-        const dHits = discourse.filter((d) => lower.includes(d)).length;
-        const fc = roundIeltsBand(5.0 + Math.min(2.2, (words / 45) * 1.4) + Math.min(1.0, dHits * 0.35));
-        const lr = roundIeltsBand(5.0 + Math.min(2.5, (new Set(lower.split(/\s+/)).size / Math.max(1, words)) * 3.0));
-        const gra = roundIeltsBand(5.0 + (lower.includes('which') || lower.includes('because') || lower.includes('although') || lower.includes('if') ? 1.5 : 0.6) + (words > 40 ? 0.5 : 0));
+        const discourse = ['actually', 'personally', 'well', 'to be honest', 'for instance', 'for example', 'because', 'what i like most', 'in addition', 'overall', 'especially', 'frankly'];
+        const usedDiscourse = discourse.filter((d) => lower.includes(d));
+        const complexMarkers = ['which', 'that', 'because', 'although', 'if', 'whenever', 'since', 'who'];
+        const usedComplex = complexMarkers.filter((m) => lower.includes(m));
+        const rawTokens = lower.replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
+        const uniqueRatio = new Set(rawTokens).size / Math.max(1, rawTokens.length);
+        const { errors, upgrades } = detectWritingIssuesAndUpgrades(clean);
+
+        const fc = roundIeltsBand(5.0 + Math.min(2.0, (words / 50) * 1.5) + Math.min(1.2, usedDiscourse.length * 0.4));
+        const lr = roundIeltsBand(5.0 + Math.min(2.2, uniqueRatio * 2.8) - Math.min(0.4, upgrades.length * 0.15));
+        const gra = roundIeltsBand(5.0 + Math.min(2.0, usedComplex.length * 0.5) + (words > 45 ? 0.5 : 0) - Math.min(0.8, errors.length * 0.35));
         const pr = roundIeltsBand((fc + lr) / 2);
         const band = roundIeltsBand((fc + lr + gra + pr) / 4);
 
-        const tip = words < 35
-          ? `Câu trả lời dài ${words} từ — nên mở rộng thêm ví dụ cá nhân và cảm nhận để tăng Fluency & Coherence.`
-          : `Độ trôi chảy tốt (${words} từ). Chú ý nhấn trọng âm câu và phát âm rõ các phụ âm cuối /s/, /t/, /d/ theo phiên âm IPA để tối ưu điểm Pronunciation.`;
+        const rubricDetails = {
+          FC: `Đạt ${fc.toFixed(1)} (${words} từ). ${usedDiscourse.length ? `Đã dùng cụm chuyển ý tự nhiên (${usedDiscourse.slice(0, 4).join(', ')}).` : 'Nên thêm cụm mở đầu tự nhiên như "To be honest...", "What strikes me most is..." để tăng độ trôi chảy.'}`,
+          LR: `Đạt ${lr.toFixed(1)}. Gợi ý thêm Idioms / Collocations Band 7.5+: "user-friendly interface", "immerse myself in", "broaden my horizons", "a real game-changer".`,
+          GRA: `Đạt ${gra.toFixed(1)} (dùng ${usedComplex.length} liên từ câu phức). ${errors.length ? `Cần khắc phục ${errors.length} lỗi ngữ pháp ghi chú bên dưới.` : 'Cấu trúc câu ổn định; hãy kết hợp thêm 1 thì quá khứ hoàn thành hoặc câu điều kiện loại 2 để nâng Band.'}`,
+          PR: `Đạt ${pr.toFixed(1)}. Lưu ý phát âm rõ âm cuối /s/, /z/, /t/, /d/, nhấn trọng âm từ học thuật (VD: pronunciation /prəˌnʌnsiˈeɪʃn/, effectively /ɪˈfektɪvli/) và nối âm (linking sounds) tự nhiên.`,
+          errors,
+          upgrades
+        };
 
         return {
           band,
           words,
           criteria: { FC: fc, LR: lr, GRA: gra, PR: pr },
-          feedback: `AI chấm IELTS Speaking: Band ${band.toFixed(1)} (${words} từ) — Fluency: ${fc.toFixed(1)} | Lexical: ${lr.toFixed(1)} | Grammar: ${gra.toFixed(1)} | Pronunciation: ${pr.toFixed(1)}. ${tip}`
+          rubricDetails,
+          feedback: `AI chấm IELTS Speaking: Band ${band.toFixed(1)} (${words} từ) — FC ${fc.toFixed(1)} | LR ${lr.toFixed(1)} | GRA ${gra.toFixed(1)} | PR ${pr.toFixed(1)}.`
         };
       }
 
@@ -2176,36 +2312,66 @@ function jsonResponse(obj) {
         return { variantCode, questions: workingQs };
       }
 
-      // ---------- AI ANALYSIS & EXPLANATION ENGINE ----------
+      // ---------- AI ANALYSIS & EXPLANATION ENGINE (PRO PEDAGOGICAL + IELTS RUBRIC) ----------
+      const SKILL_STUDY_TIPS = {
+        Pronunciation: 'Ôn lại quy tắc phát âm đuôi -ed (/t/, /d/, /ɪd/), -s/-es và bảng quy tắc trọng âm từ 2–3 âm tiết theo hậu tố (-tion, -ic, -ity).',
+        Vocabulary: 'Học từ vựng theo cụm cố định (Collocations) và Word Form (Danh–Động–Tính–Trạng) trong ngữ cảnh thay vì học từ rời rạc.',
+        Grammar: 'Hệ thống lại dấu hiệu nhận biết các thì (Hiện tại hoàn thành, Quá khứ hoàn thành), mệnh đề phân từ (V-ing / V3-ed), đảo ngữ và động từ khuyết thiếu.',
+        'Sentence Connectors': 'Phân biệt rạch ròi 3 nhóm từ nối theo cấu trúc ngữ pháp: Liên từ + Mệnh đề (Although, Because), Giới từ + Cụm danh từ/V-ing (Despite, Because of), Trạng từ liên kết đứng sau dấu chấm phẩy (However, Therefore).',
+        Reading: 'Áp dụng kỹ thuật Skimming (đọc lướt câu chủ đề) và Scanning (dò từ khóa/từ đồng nghĩa paraphrase), tuyệt đối không suy diễn ngoài văn bản.',
+        Listening: 'Đọc trước câu hỏi để dự đoán loại từ cần nghe (giờ, địa điểm, lý do) và cảnh giác với "distractors" (thông tin gây nhiễu rồi người nói tự sửa lại).',
+        'Sắp xếp đoạn văn': 'Tìm câu chủ đề mở đoạn trước (câu khái quát, không chứa đại từ thay thế), sau đó bám các mốc liên kết First → Second → However → In conclusion.',
+        'Viết đoạn văn': 'Giữ chặt bố cục 3 phần (Topic sentence → 2 Supporting ideas có ví dụ → Concluding sentence), nâng cấp từ vựng B2 và kiểm tra hòa hợp chủ–vị.',
+        'IELTS Listening': 'Tập trung nhận diện Paraphrasing (từ đồng nghĩa trong đề vs audio) và bẫy tự sửa thông tin (self-correction distractors) đặc trưng của Section 1–4.',
+        'IELTS Reading': 'Phân biệt chính xác FALSE (thông tin trái ngược hoàn toàn bài đọc) với NOT GIVEN (bài đọc không đề cập hoặc không đủ cơ sở so sánh).',
+        'IELTS Writing': 'Tối ưu đồng đều 4 tiêu chí khảo thí: TR (trả lời đủ mọi vế đề), CC (chia đoạn + từ nối mạch lạc), LR (collocations C1), GRA (đa dạng câu phức không lỗi cơ bản).',
+        'IELTS Speaking': 'Trả lời theo khung AREA (Answer – Reason – Example – Alternative), tránh câu trả lời quá ngắn và chú ý phát âm rõ âm cuối (ending sounds) theo IPA.'
+      };
+
       function generateAIFeedback(submission, tone) {
+        const isIelts = submission.examType === 'ielts';
         const skills = Object.entries(submission.skillStats || {});
         const strengths = [];
         const weaknesses = [];
+        const weakKeys = [];
         skills.forEach(([sk, [corr, tot]]) => {
           const pct = tot > 0 ? Math.round((corr / tot) * 100) : 0;
-          if (pct >= 80) strengths.push(`${sk} (${corr}/${tot} - ${pct}%)`);
-          else if (pct < 70) weaknesses.push(`${sk} (${corr}/${tot} - ${pct}%)`);
+          if (pct >= 80) strengths.push(`${sk} (${corr}/${tot} — ${pct}%)`);
+          else if (pct < 75) {
+            weaknesses.push(`${sk} (${corr}/${tot} — ${pct}%)`);
+            weakKeys.push(sk);
+          }
         });
 
         const score = submission.score;
         let opening = '';
-        if (tone === 'academic') {
-          opening = `Kết quả đánh giá đạt ${score.toFixed(1)}/10 (${submission.correctCount}/${submission.totalQuestions} câu đúng), xếp loại ${getRankInfo(score).label}.`;
+        if (isIelts) {
+          const targetNext = Math.min(9.0, roundIeltsBand(score + 0.5));
+          const bandBreakdown = submission.ieltsBands
+            ? Object.entries(submission.ieltsBands).map(([k, v]) => `${k}: ${v.toFixed(1)}`).join(' • ')
+            : '';
+          opening = `Đánh giá chuẩn IELTS Academic: Overall Band ${score.toFixed(1)}/9.0 (${getRankInfo(score, true).label})${bandBreakdown ? ` [${bandBreakdown}]` : ''}. Mục tiêu kế tiếp khuyến nghị: nâng lên Band ${targetNext.toFixed(1)} bằng cách tối ưu các kỹ năng còn dưới chuẩn bên dưới.`;
+        } else if (tone === 'academic') {
+          opening = `Kết quả đánh giá chuyên môn: ${score.toFixed(1)}/10 (${submission.correctCount}/${submission.totalQuestions} câu đúng), xếp loại ${getRankInfo(score).label}.`;
         } else if (tone === 'concise') {
-          opening = `Điểm: ${score.toFixed(1)}/10 (${submission.correctCount}/${submission.totalQuestions} câu đúng).`;
+          opening = `Điểm: ${score.toFixed(1)}/10 (${submission.correctCount}/${submission.totalQuestions} câu đúng). Trọng tâm cần củng cố được liệt kê ngay bên dưới.`;
         } else {
-          if (score >= 8.5) opening = `Chúc mừng ${submission.studentName}! Em đã thể hiện nền tảng Tiếng Anh rất vững chắc với số điểm ấn tượng ${score.toFixed(1)}/10.`;
-          else if (score >= 6.5) opening = `Làm tốt lắm ${submission.studentName}! Em đạt ${score.toFixed(1)}/10 và đã vượt qua chuẩn hoàn thành bài thi.`;
-          else opening = `Cố lên ${submission.studentName} nhé! Hiện tại em đạt ${score.toFixed(1)}/10 — AI đã phân tích rõ các lỗi sai bên dưới để em cải thiện nhanh chóng.`;
+          if (score >= 8.5) opening = `Xuất sắc, ${submission.studentName}! Em đạt ${score.toFixed(1)}/10 (${submission.correctCount}/${submission.totalQuestions} câu đúng), chứng tỏ năng lực nắm bắt ngữ pháp và đọc hiểu rất vững.`;
+          else if (score >= 6.5) opening = `Khá tốt, ${submission.studentName}! Em đạt ${score.toFixed(1)}/10 và vượt chuẩn hoàn thành bài thi. Để chạm mốc 8.5–9.0+, em cần khắc phục dứt điểm một vài lỗ hổng chuyên môn bên dưới.`;
+          else opening = `Cố lên ${submission.studentName} nhé! Hiện tại em đạt ${score.toFixed(1)}/10 — AI đã rà soát chi tiết từng lỗi sai và lập lộ trình ôn tập đúng trọng tâm cho em.`;
         }
 
         const strengthText = strengths.length
-          ? `Điểm mạnh nổi bật: Em làm rất chắc ở các mảng ${strengths.join(', ')}.`
-          : `Em đã có sự cố gắng ở các nhóm câu hỏi cơ bản, cần rèn thêm độ chính xác khi đọc đề.`;
+          ? `Năng lực nổi bật: ${strengths.join(', ')}. Em xử lý chắc chắn các câu hỏi thuộc nhóm này.`
+          : `Em đã hoàn thành đủ các phần thi; cần rèn thêm kỹ năng đọc kỹ từ khóa phủ định và dấu hiệu ngữ pháp trong đề.`;
 
+        const actionSteps = weakKeys.slice(0, 3).map((sk) => `• ${sk}: ${SKILL_STUDY_TIPS[sk] || 'Xem kỹ lời giải chi tiết từng câu sai và ghi chú lại công thức/từ vựng mới.'}`);
         const weakText = weaknesses.length
-          ? `Mảng kiến thức cần ưu tiên ôn lại: ${weaknesses.join(', ')}. Hãy xem kỹ phần "Bài giải chi tiết do AI thực hiện" ngay bên dưới để nắm vững dấu hiệu nhận biết và bẫy thường gặp.`
-          : `Không có lỗ hổng kiến thức lớn! Em có thể thử sức với các đề nâng cao B2/IELTS để duy trì phong độ.`;
+          ? `Lỗ hổng cần ưu tiên khắc phục: ${weaknesses.join(', ')}.
+${actionSteps.join('\n')}`
+          : (isIelts
+              ? 'Phong độ các kỹ năng rất đồng đều! Để bứt phá Band 8.0–8.5+, hãy luyện thêm các bài Reading/Listening học thuật cường độ cao và dùng đa dạng collocations C1–C2 trong Writing & Speaking.'
+              : 'Không phát hiện lỗ hổng kiến thức đáng kể! Em sẵn sàng chuyển sang luyện đề nâng cao B2/Chuyên Anh hoặc thử sức với đề IELTS Academic.');
 
         return { opening, strengthText, weakText };
       }
@@ -2213,16 +2379,19 @@ function jsonResponse(obj) {
       function generateQuestionAIExplanation(q, chosenIndex) {
         const correctLetter = LETTERS[q.answerIndex] || 'A';
         const correctText = q.options[q.answerIndex] || '';
+        const sk = q.skill || 'English';
+        const tip = SKILL_STUDY_TIPS[sk] || 'Đọc kỹ ngữ cảnh câu, xác định loại từ và thì của động từ trước khi chốt đáp án.';
         const baseExp = q.explanation && q.explanation.trim().length > 5
           ? q.explanation.trim()
-          : `Đáp án đúng là ${correctLetter} ("${correctText}"). Đây là câu hỏi thuộc chuyên đề ${q.skill || 'English'} — hãy chú ý ngữ cảnh câu và cấu trúc ngữ pháp đi kèm.`;
+          : `Đáp án chuẩn là ${correctLetter} ("${correctText}"). Đây là câu hỏi kiểm tra chuyên đề ${sk}.`;
+
         if (chosenIndex === q.answerIndex) {
-          return `Chính xác! ${baseExp}`;
+          return `✓ Chính xác (${correctLetter}. ${correctText}). Phân tích chuyên môn: ${baseExp}`;
         }
-        const chosenStr = chosenIndex !== undefined && chosenIndex !== null
-          ? `Em đã chọn ${LETTERS[chosenIndex]} ("${q.options[chosenIndex]}"), chưa phù hợp với ngữ cảnh.`
-          : `Em chưa chọn đáp án cho câu này.`;
-        return `${chosenStr} ${baseExp}`;
+        const errDiag = chosenIndex !== undefined && chosenIndex !== null
+          ? `✕ Lỗi chọn phương án nhiễu: Em chọn ${LETTERS[chosenIndex]} ("${q.options[chosenIndex]}"), chưa đúng yêu cầu ngữ pháp/ngữ cảnh.`
+          : `✕ Bỏ trống: Em chưa chọn đáp án cho câu này.`;
+        return `${errDiag} → Đáp án chuẩn: ${correctLetter} ("${correctText}"). Phân tích: ${baseExp} 💡 Mẹo ôn tập (${sk}): ${tip}`;
       }
 
       // ---------- AI SPEECH (MULTI-VOICE MALE / FEMALE UK-US-AU ENGINE) ----------
@@ -2440,14 +2609,14 @@ function jsonResponse(obj) {
         }
       }
 
-      // ---------- SMART EXAM PARSER V2 (DOCX HTML + INLINE A/B/C/D + ANSWER KEY + 4-PART STRUCTURE) ----------
+      // ---------- SMART EXAM PARSER V3 (FULL DOCX AUTO-NUMBERING + CLOZE TEST + TABLE + INLINE A/B/C/D + ANSWER KEY) ----------
       function extractAnswerKeyMap(rawText) {
         const keyMap = {};
-        const keySectionIdx = rawText.search(/(?:^|\n)\s*(?:ĐÁP ÁN|ANSWER KEY|KEY|BẢNG ĐÁP ÁN|HƯỚNG DẪN CHẤM)\b/i);
+        const keySectionIdx = rawText.search(/(?:^|\n)\s*(?:ĐÁP ÁN|ANSWER KEY|BẢNG ĐÁP ÁN|HƯỚNG DẪN CHẤM|KEYS?)\s*[:\-]?\s*(?:\n|$)/i);
         const scanArea = keySectionIdx >= 0 ? rawText.slice(keySectionIdx) : '';
         if (!scanArea) return { keyMap, cleanBody: rawText };
         const cleanBody = rawText.slice(0, keySectionIdx).trim();
-        const re = /(?:Câu|Question|Q)?\s*(\d{1,3})\s*[\.\:\-\)\s]\s*([A-D])\b/gi;
+        const re = /(?:Câu|Question|Q)?\s*(\d{1,3})\s*[\.\:\-\)\s]?\s*([A-D])\b/gi;
         let m;
         while ((m = re.exec(scanArea)) !== null) {
           keyMap[Number(m[1])] = LETTERS.indexOf(m[2].toUpperCase());
@@ -2456,27 +2625,35 @@ function jsonResponse(obj) {
       }
 
       function splitInlineOptions(line) {
-        // Hỗ trợ tách nhiều đáp án trên cùng 1 dòng: "A. text   B. text   *C. text   D. text" hoặc "A) ... B) ..."
-        const normalized = line.replace(/\t+/g, '   ');
-        const matches = [...normalized.matchAll(/(?:^|\s{2,}|\s(?=\*?[A-D][\.\)]\s))(\*?)([A-D])[\.\)]\s*/g)];
+        const normalized = line.replace(/\u00a0/g, ' ').replace(/\t+/g, '   ').trim();
+        // Bắt các nhãn đáp án A. / B. / C. / D. (hoặc A) B) C) D)) kể cả khi chỉ cách nhau 1 dấu cách hoặc không có dấu cách sau dấu chấm
+        const matches = [...normalized.matchAll(/(?:^|\s+)(\*?)([A-D])([\.\)])\s*/g)];
+        // Chỉ coi là nhiều đáp án trên cùng 1 dòng nếu các chữ cái xuất hiện đúng thứ tự tăng dần (VD: A...B... hoặc C...D...)
         if (matches.length >= 2) {
-          const out = [];
-          for (let i = 0; i < matches.length; i++) {
-            const start = matches[i].index + matches[i][0].length;
-            const end = i + 1 < matches.length ? matches[i + 1].index : normalized.length;
-            out.push({
-              isCorrect: matches[i][1] === '*',
-              letter: matches[i][2].toUpperCase(),
-              text: normalized.slice(start, end).trim()
-            });
+          const letters = matches.map((m) => m[2]);
+          const validSeq = letters.every((ch, idx) => idx === 0 || LETTERS.indexOf(ch) > LETTERS.indexOf(letters[idx - 1]));
+          if (validSeq) {
+            const out = [];
+            for (let i = 0; i < matches.length; i++) {
+              const start = matches[i].index + matches[i][0].length;
+              const end = i + 1 < matches.length ? matches[i + 1].index : normalized.length;
+              const txt = normalized.slice(start, end).trim();
+              if (txt) {
+                out.push({
+                  isCorrect: matches[i][1] === '*',
+                  letter: matches[i][2],
+                  text: txt
+                });
+              }
+            }
+            if (out.length >= 2) return out;
           }
-          return out;
         }
         const single = normalized.match(/^(\*?)\s*([A-D])[\.\)]\s*(.+)$/);
         if (single) {
           return [{
             isCorrect: single[1] === '*',
-            letter: single[2].toUpperCase(),
+            letter: single[2],
             text: single[3].trim()
           }];
         }
@@ -2485,41 +2662,106 @@ function jsonResponse(obj) {
 
       function detectSkillFromHeading(line, prevSkill) {
         const l = line.toLowerCase();
-        if (/(listening|phần nghe|nghe hiểu|part\s*1.*listen|section\s*1.*listen)/i.test(l)) return 'Listening';
-        if (/(read the following|reading|đọc hiểu|phần đọc|passage)/i.test(l)) return 'Reading';
+        if (/(listening|phần nghe|nghe hiểu|listen to)/i.test(l)) return 'Listening';
+        if (/(read the following|reading|đọc hiểu|phần đọc|passage|advertisement|announcement|leaflet)/i.test(l)) return 'Reading';
         if (/(arrangement|arrange|sắp xếp|best arrangement of utterances|best arrangement of sentences)/i.test(l)) return 'Sắp xếp đoạn văn';
-        if (/(writing|viết đoạn văn|write a paragraph|write an essay|task 1|task 2)/i.test(l)) return 'Viết đoạn văn';
+        if (/(writing|viết đoạn văn|write a paragraph|write an essay|task 1|task 2|rewrite|combine)/i.test(l)) return 'Viết đoạn văn';
         if (/(speaking|cue card|part 2.*describe)/i.test(l)) return 'IELTS Speaking';
-        if (/(pronunciation|phát âm|stress|trọng âm|underlined part)/i.test(l)) return 'Pronunciation';
+        if (/(pronunciation|phát âm|stress|trọng âm|underlined part|primary stress)/i.test(l)) return 'Pronunciation';
         if (/(connector|từ nối|conjunction)/i.test(l)) return 'Sentence Connectors';
         if (/(vocabulary|từ vựng|closest in meaning|opposite in meaning)/i.test(l)) return 'Vocabulary';
         if (/(grammar|ngữ pháp|choose the best answer|mark the letter)/i.test(l)) return 'Grammar';
         return prevSkill;
       }
 
+      function serializeInlineHtml(node) {
+        let out = '';
+        node.childNodes.forEach((child) => {
+          if (child.nodeType === 3) {
+            out += child.nodeValue;
+          } else if (child.nodeType === 1) {
+            const tag = child.tagName.toUpperCase();
+            if (tag === 'BR') {
+              out += '\n';
+            } else if (tag === 'U') {
+              const inner = child.textContent || '';
+              // Nếu gạch chân đúng ký tự đáp án A/B/C/D ở đầu -> đánh dấu *
+              if (/^\s*[A-D][\.\)]?\s*$/.test(inner)) out += '*' + inner.trim();
+              else out += '<u>' + inner + '</u>';
+            } else if (tag === 'STRONG' || tag === 'B') {
+              const inner = serializeInlineHtml(child);
+              if (/^\s*[A-D][\.\)]/.test(inner.trim())) out += '*' + inner.trim();
+              else out += inner;
+            } else {
+              out += serializeInlineHtml(child);
+            }
+          }
+        });
+        return out;
+      }
+
       function convertDocxHtmlToMarkedText(htmlStr) {
-        // Giữ nguyên thẻ <u> cho câu phát âm, đánh dấu * trước đáp án được in đậm (<strong>/<b>)
         const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
-        doc.querySelectorAll('strong, b').forEach((el) => {
-          const txt = el.textContent.trim();
-          if (/^[A-D][\.\)]/.test(txt)) {
-            el.textContent = '*' + txt;
-          }
-        });
-        doc.querySelectorAll('u').forEach((el) => {
-          el.outerHTML = '[[U]]' + el.textContent + '[[/U]]';
-        });
-        const blocks = [];
-        doc.body.querySelectorAll('p, li, tr, h1, h2, h3, h4').forEach((node) => {
-          if (node.tagName === 'TR') {
-            const cells = Array.from(node.querySelectorAll('td, th')).map((c) => c.textContent.trim()).filter(Boolean);
-            if (cells.length) blocks.push(cells.join('   '));
-          } else {
-            const t = node.textContent.replace(/\u00a0/g, ' ').trim();
-            if (t) blocks.push(t);
-          }
-        });
-        return blocks.join('\n').replace(/\[\[U\]\]/g, '<u>').replace(/\[\[\/U\]\]/g, '</u>');
+        const lines = [];
+        let autoQNum = 1;
+
+        function walk(el, listDepth = 0) {
+          Array.from(el.children).forEach((node) => {
+            const tag = node.tagName.toUpperCase();
+            if (tag === 'OL' || tag === 'UL') {
+              const items = Array.from(node.children).filter((c) => c.tagName.toUpperCase() === 'LI');
+              const isOptionList = tag === 'OL' && (items.length === 4 && listDepth >= 1 || node.getAttribute('type') === 'A');
+              const isLowerLetterList = tag === 'OL' && node.getAttribute('type') === 'a';
+              items.forEach((li, idx) => {
+                // Tách phần nội dung trực tiếp của <li> khỏi danh sách con (<ol>/<ul>) bên trong nó
+                const nestedLists = Array.from(li.children).filter((c) => ['OL', 'UL', 'TABLE'].includes(c.tagName.toUpperCase()));
+                const clone = li.cloneNode(true);
+                Array.from(clone.children).forEach((c) => {
+                  if (['OL', 'UL', 'TABLE'].includes(c.tagName.toUpperCase())) c.remove();
+                });
+                const rawLine = serializeInlineHtml(clone).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+                if (rawLine) {
+                  if (isOptionList && !/^\*?[A-D][\.\)]/.test(rawLine)) {
+                    lines.push(`${LETTERS[idx] || 'A'}. ${rawLine}`);
+                  } else if (isLowerLetterList && !/^[a-e][\.\)]/.test(rawLine)) {
+                    lines.push(`${String.fromCharCode(97 + idx)}. ${rawLine}`);
+                  } else if (tag === 'OL' && listDepth === 0 && !/^(?:Câu|Question|Q|\d+[\.\:\)])/i.test(rawLine)) {
+                    lines.push(`Question ${autoQNum++}: ${rawLine}`);
+                  } else {
+                    lines.push(rawLine);
+                  }
+                }
+                nestedLists.forEach((sub) => {
+                  if (sub.tagName.toUpperCase() === 'TABLE') walk(sub, listDepth + 1);
+                  else walk(sub, listDepth + 1);
+                });
+              });
+            } else if (tag === 'TABLE') {
+              node.querySelectorAll('tr').forEach((tr) => {
+                const cells = Array.from(tr.querySelectorAll('td, th'))
+                  .map((td) => serializeInlineHtml(td).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim())
+                  .filter(Boolean);
+                if (cells.length) lines.push(cells.join('   '));
+              });
+            } else if (['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'DIV'].includes(tag)) {
+              if (node.querySelector('p, ol, ul, table')) {
+                walk(node, listDepth);
+              } else {
+                const txt = serializeInlineHtml(node).replace(/\u00a0/g, ' ').trim();
+                if (txt) {
+                  txt.split('\n').forEach((subLine) => {
+                    const s = subLine.trim();
+                    if (s) lines.push(s);
+                  });
+                }
+              }
+            }
+          });
+        }
+
+        walk(doc.body, 0);
+        // Sửa trường hợp "*A. *text" hoặc "**A."
+        return lines.join('\n').replace(/\*+/g, '*');
       }
 
       function parseRawExamText(rawText) {
@@ -2534,8 +2776,9 @@ function jsonResponse(obj) {
 
         const flush = () => {
           if (!current) return;
-          const isWriting = current.qType === 'writing' || current.skill === 'Viết đoạn văn' || current.skill === 'IELTS Writing' || /write a (paragraph|short paragraph|essay|letter)/i.test(current.text);
-          const isSpeaking = current.qType === 'speaking' || current.skill === 'IELTS Speaking';
+          const isWriting = current.qType === 'writing'
+            || (current.options.length === 0 && (current.skill === 'Viết đoạn văn' || current.skill === 'IELTS Writing' || /write a (paragraph|short paragraph|essay|letter)/i.test(current.text)));
+          const isSpeaking = current.qType === 'speaking' || (current.options.length === 0 && current.skill === 'IELTS Speaking');
           if (isWriting) {
             current.qType = 'writing';
             current.minWords = current.minWords || 80;
@@ -2547,7 +2790,10 @@ function jsonResponse(obj) {
             current.options = [];
             current.answerIndex = 0;
             questions.push(current);
-          } else if (current.text && current.options.length >= 2) {
+          } else if (current.options.length >= 2) {
+            if (!current.text || !current.text.trim()) {
+              current.text = `Question ${current.qNum || questions.length + 1}: Choose the best option (A, B, C, or D) to fill in blank (${current.qNum || questions.length + 1}).`;
+            }
             while (current.options.length < 4) current.options.push('(Phương án bổ sung)');
             if (current.answerIndex < 0 && current.qNum && keyMap[current.qNum] !== undefined) {
               current.answerIndex = keyMap[current.qNum];
@@ -2562,7 +2808,7 @@ function jsonResponse(obj) {
         };
 
         lines.forEach((line) => {
-          // 1. Nhận diện thẻ Passage / Reading rõ ràng
+          // 1. Thẻ Passage tường minh
           if (/^(Passage|Đoạn văn|Reading Passage)\s*:/i.test(line)) {
             flush();
             currentPassage = line.replace(/^(Passage|Đoạn văn|Reading Passage)\s*:/i, '').trim();
@@ -2571,8 +2817,8 @@ function jsonResponse(obj) {
             return;
           }
 
-          // 2. Nhận diện tiêu đề phần (PART I, SECTION 1, I. LISTENING, II. READING, III. WRITING...)
-          if (/^(?:PART|SECTION|PHẦN|I{1,3}V?|V)\s*[\.\:\-]\s*/i.test(line) && !/^(?:Câu|Question|Q)\s*\d+/i.test(line)) {
+          // 2. Tiêu đề phần (PART I, SECTION 1, I., II., A. LISTENING...)
+          if (/^(?:PART|SECTION|PHẦN|TASK)\s+[A-Z0-9IVX]+/i.test(line) || /^(?:I{1,3}V?|V)\.\s+[A-ZÀ-Ỹ]/i.test(line)) {
             flush();
             currentSkill = detectSkillFromHeading(line, currentSkill);
             collectingPassage = /read the following|reading/i.test(line);
@@ -2580,8 +2826,8 @@ function jsonResponse(obj) {
             return;
           }
 
-          // Nhận diện câu lệnh mở đầu bài đọc dài trong đề THPT ("Read the following passage and mark the letter...")
-          if (/^Read the following (passage|leaflet|advertisement|announcement)/i.test(line)) {
+          // Câu lệnh mở đầu bài đọc / Cloze test ("Read the following passage/advertisement/leaflet...")
+          if (/^Read the following (passage|leaflet|advertisement|announcement|email|letter|text)/i.test(line)) {
             flush();
             currentSkill = 'Reading';
             currentPassage = '';
@@ -2589,61 +2835,78 @@ function jsonResponse(obj) {
             return;
           }
 
-          // 3. Nhận diện câu hỏi mới: "Câu 1:", "Question 1:", "1.", "[Skill] Câu 1:"
-          const qMatch = line.match(/^(?:\[([^\]]+)\]\s*)?(?:Câu|Question|Q)?\s*(\d{1,3})[\.\:\)]\s*(.+)$/i);
-          if (qMatch && !/^\*?[A-D][\.\)]/.test(line) && !/^[a-e][\.\)]\s/.test(line)) {
+          // Câu lệnh chuyển phần trắc nghiệm chung ("Mark the letter A, B, C, or D...")
+          if (/^Mark the letter A,\s*B,\s*C,?\s*or\s*D/i.test(line) && !/^\d+/.test(line)) {
             flush();
+            currentSkill = detectSkillFromHeading(line, currentSkill);
             collectingPassage = false;
-            qSeq++;
-            const explicitSkill = qMatch[1] ? qMatch[1].trim() : detectSkillFromHeading(qMatch[3], currentSkill);
-            const qNum = Number(qMatch[2]) || qSeq;
-            let qText = qMatch[3].trim();
-
-            // Kiểm tra xem đáp án A. B. C. D. có dính ngay trên cùng dòng câu hỏi không
-            let inlineOptsFromQ = null;
-            const splitOnA = qText.search(/\s+\*?A[\.\)]\s+/);
-            if (splitOnA > 10) {
-              const maybeOpts = splitInlineOptions(qText.slice(splitOnA).trim());
-              if (maybeOpts && maybeOpts.length >= 2) {
-                inlineOptsFromQ = maybeOpts;
-                qText = qText.slice(0, splitOnA).trim();
-              }
-            }
-
-            current = {
-              id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-              qNum,
-              skill: explicitSkill,
-              qType: /write a (paragraph|essay|letter)/i.test(qText) ? 'writing' : 'mcq',
-              minWords: 80,
-              passage: (explicitSkill === 'Reading' || explicitSkill === 'IELTS Reading') ? currentPassage : '',
-              audioScript: '',
-              ipaText: '',
-              audioAccent: 'female-gb',
-              audioDataUrl: '',
-              audioFileName: '',
-              text: qText,
-              options: [],
-              answerIndex: -1,
-              explanation: ''
-            };
-
-            if (inlineOptsFromQ) {
-              inlineOptsFromQ.forEach((o) => {
-                if (o.isCorrect) current.answerIndex = current.options.length;
-                current.options.push(o.text);
-              });
-            }
+            currentPassage = '';
             return;
           }
 
-          // 4. Nếu đang thu thập đoạn văn Reading (trước khi gặp Câu hỏi đầu tiên của bài đọc)
+          // 3. Nhận diện câu hỏi mới — HỖ TRỢ CẢ CÂU KHÔNG CÓ THÂN CÂU (Cloze Test: "Question 1:" hoặc "Câu 1:")
+          const qMatch = line.match(/^(?:\[([^\]]+)\]\s*)?(?:(?:Câu|Question|Q)\s*(\d{1,3})\s*[\.\:\)]?|(\d{1,3})[\.\:\)])\s*(.*)$/i);
+          if (qMatch && !/^\*?[A-D][\.\)]/.test(line) && !/^[a-e][\.\)]\s/.test(line)) {
+            const qNum = Number(qMatch[2] || qMatch[3]) || (qSeq + 1);
+            let qText = (qMatch[4] || '').trim();
+            // Tránh nhầm số năm (VD: "2025. The study...") thành câu hỏi
+            if (qNum <= 200) {
+              flush();
+              collectingPassage = false;
+              qSeq = qNum;
+              const explicitSkill = qMatch[1] ? qMatch[1].trim() : detectSkillFromHeading(qText, currentSkill);
+
+              // Nếu đáp án A. B. C. D. nằm ngay sau "Question 1:" trên cùng 1 dòng
+              let inlineOptsFromQ = null;
+              if (/^\*?A[\.\)]\s*/.test(qText)) {
+                inlineOptsFromQ = splitInlineOptions(qText);
+                if (inlineOptsFromQ) qText = '';
+              } else {
+                const splitOnA = qText.search(/\s+\*?A[\.\)]\s*/);
+                if (splitOnA > 5) {
+                  const maybeOpts = splitInlineOptions(qText.slice(splitOnA).trim());
+                  if (maybeOpts && maybeOpts.length >= 2) {
+                    inlineOptsFromQ = maybeOpts;
+                    qText = qText.slice(0, splitOnA).trim();
+                  }
+                }
+              }
+
+              current = {
+                id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                qNum,
+                skill: explicitSkill,
+                qType: /write a (paragraph|essay|letter)/i.test(qText) ? 'writing' : 'mcq',
+                minWords: 80,
+                passage: (explicitSkill === 'Reading' || explicitSkill === 'IELTS Reading' || currentPassage) ? currentPassage : '',
+                audioScript: '',
+                ipaText: '',
+                audioAccent: 'female-gb',
+                audioDataUrl: '',
+                audioFileName: '',
+                text: qText,
+                options: [],
+                answerIndex: -1,
+                explanation: ''
+              };
+
+              if (inlineOptsFromQ) {
+                inlineOptsFromQ.forEach((o) => {
+                  if (o.isCorrect) current.answerIndex = current.options.length;
+                  current.options.push(o.text);
+                });
+              }
+              return;
+            }
+          }
+
+          // 4. Thu thập đoạn văn Reading (nếu đang ở chế độ đọc đoạn văn trước các câu hỏi)
           if (collectingPassage && !current) {
             currentPassage = currentPassage ? (currentPassage + '\n' + line) : line;
             return;
           }
 
-          // 5. Nhận diện AudioScript, IPA, Giải thích, Đáp án
+          // 5. Xử lý nội dung bên trong câu hỏi đang mở
           if (current) {
             const audioMatch = line.match(/^(?:AudioScript|Script|ListeningScript)\s*:\s*(.+)$/i);
             if (audioMatch) {
@@ -2668,14 +2931,14 @@ function jsonResponse(obj) {
               return;
             }
 
-            // 6. Nhận diện các dòng câu a. b. c. d. e. trong bài Sắp xếp đoạn văn
+            // Các dòng a. b. c. d. e. trong bài Sắp xếp đoạn văn
             if (/^[a-e][\.\)]\s+/.test(line) && current.options.length === 0) {
               current.skill = 'Sắp xếp đoạn văn';
-              current.text += '<br/>' + line;
+              current.text += (current.text ? '<br/>' : '') + line;
               return;
             }
 
-            // 7. Nhận diện đáp án A/B/C/D (cả 1 dòng lẫn nhiều dòng)
+            // Đáp án A/B/C/D (1 dòng, 2 dòng hoặc 4 dòng)
             const opts = splitInlineOptions(line);
             if (opts && opts.length) {
               opts.forEach((o) => {
@@ -2685,12 +2948,32 @@ function jsonResponse(obj) {
               return;
             }
 
-            // 8. Dòng nối tiếp của câu hỏi hoặc đoạn văn
+            // Dòng nối tiếp của câu hỏi (nếu chưa có đáp án)
             if (current.options.length === 0) {
-              current.text += (line.length > 0 ? '<br/>' + line : '');
+              current.text += (current.text ? '<br/>' : '') + line;
+            } else {
+              // Nếu câu hiện tại đã đủ 4 đáp án mà dòng tiếp theo là chữ thường/đoạn văn mới -> flush và xem có phải đề bài viết/đoạn đọc mới không
+              if (current.options.length >= 4 && /write a (paragraph|essay|letter)/i.test(line)) {
+                flush();
+                questions.push({
+                  id: 'q-wr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                  skill: 'Viết đoạn văn',
+                  qType: 'writing',
+                  minWords: 80,
+                  passage: 'Viết đoạn văn Tiếng Anh theo yêu cầu đề bài:',
+                  audioScript: '',
+                  ipaText: '',
+                  audioAccent: 'female-gb',
+                  audioDataUrl: '',
+                  audioFileName: '',
+                  text: line,
+                  options: [],
+                  answerIndex: 0,
+                  explanation: 'AI sẽ tự động chấm đoạn văn theo bố cục, từ nối, từ vựng và ngữ pháp.'
+                });
+              }
             }
           } else if (/write a (paragraph|short paragraph|essay|letter)/i.test(line)) {
-            // Câu viết đoạn văn không đánh số
             questions.push({
               id: 'q-wr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
               skill: 'Viết đoạn văn',
@@ -3168,7 +3451,86 @@ function jsonResponse(obj) {
         }
       });
 
-            // ---------- AI GEMINI EXAM GENERATOR ENGINE (4-PART STRUCTURE) ----------
+            // ---------- GEMINI API HELPER (LOCAL KEY STORAGE + 2.5-FLASH / 2.0-FLASH) ----------
+      const LOCAL_GEMINI_KEY_STORAGE = 'engexam_local_gemini_api_key_v1';
+
+      function loadLocalGeminiKey() {
+        try { return localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || ''; } catch (e) { return ''; }
+      }
+      function saveLocalGeminiKey(k) {
+        try {
+          if (k) localStorage.setItem(LOCAL_GEMINI_KEY_STORAGE, k);
+          else localStorage.removeItem(LOCAL_GEMINI_KEY_STORAGE);
+        } catch (e) {}
+      }
+
+      const LOCAL_GEMINI_MODEL_STORAGE = 'engexam_local_gemini_model_v1';
+      let lastUsedGeminiModel = '';
+
+      function getOrderedGeminiModels() {
+        const chosen = $('ai-gemini-model') ? $('ai-gemini-model').value : 'gemini-2.5-flash';
+        const all = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-pro'];
+        if (!chosen || chosen === 'auto') return all;
+        return [chosen, ...all.filter((m) => m !== chosen)];
+      }
+
+      if ($('ai-gemini-model')) {
+        $('ai-gemini-model').addEventListener('change', () => {
+          try { localStorage.setItem(LOCAL_GEMINI_MODEL_STORAGE, $('ai-gemini-model').value); } catch (e) {}
+        });
+      }
+
+      async function callGeminiJsonArray(apiKey, prompt) {
+        const models = getOrderedGeminiModels();
+        lastUsedGeminiModel = '';
+        let lastErr = '';
+        for (const model of models) {
+          try {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.85,
+                  responseMimeType: 'application/json'
+                }
+              })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const cleaned = rawOut.replace(/```json|```/gi, '').trim();
+              let arr = null;
+              try {
+                const parsed = JSON.parse(cleaned);
+                arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : null);
+              } catch (pe) {
+                const m = cleaned.match(/\[[\s\S]*\]/);
+                if (m) arr = JSON.parse(m[0]);
+              }
+              if (Array.isArray(arr) && arr.length) { lastUsedGeminiModel = model; return { ok: true, items: arr, model }; }
+            } else {
+              const errData = await resp.json().catch(() => ({}));
+              lastErr = errData?.error?.message || `HTTP ${resp.status}`;
+            }
+          } catch (e) {
+            lastErr = e.message || 'Lỗi mạng';
+          }
+        }
+        return { ok: false, error: lastErr };
+      }
+
+      $('btn-save-gemini-key').addEventListener('click', () => {
+        const k = $('ai-gemini-apikey').value.trim();
+        saveLocalGeminiKey(k);
+        showToast(k ? 'Đã lưu Gemini API Key an toàn trên trình duyệt máy này!' : 'Đã xóa Gemini API Key khỏi máy này.', k ? 'success' : 'info');
+      });
+
+      // ---------- AI GEMINI EXAM GENERATOR ENGINE (4-PART STRUCTURE) ----------
       const GEMINI_4PART_POOL = {
         Listening: [
           {
@@ -3511,6 +3873,360 @@ function jsonResponse(obj) {
         inp.addEventListener('input', updateAiTotalCountBadge);
       });
 
+      // ---------- TOPIC-AWARE MULTI-DOMAIN & DYNAMIC EXAM BUILDER ----------
+      const TOPIC_BANKS = {
+        tech: {
+          keywords: ['tech', 'ai', 'artificial', 'smart', 'digital', 'internet', 'robot', 'social media', 'app', 'computer', 'công nghệ', 'trí tuệ'],
+          Listening: [
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'female-gb',
+              audioScript: 'Welcome to the Future Tech Expo. Our workshop on how artificial intelligence personalizes language learning begins at ten fifteen in Innovation Hall.',
+              ipaText: '/ˈwelkəm tuː ðə ˈfjuːtʃə tek ˈekspəʊ/. /aʊə ˈwɜːkʃɒp ɒn haʊ ˌɑːtɪˈfɪʃl ɪnˈtelɪdʒəns ˈpɜːsənəlaɪzɪz ˈlæŋɡwɪdʒ ˈlɜːnɪŋ bɪˈɡɪnz æt ten fɪfˈtiːn/.',
+              text: '[Phần 1: Nghe — AI IPA] What time does the workshop on AI in language learning begin?',
+              options: ['9:45 AM', '10:15 AM', '10:45 AM', '11:15 AM'], answerIndex: 1,
+              explanation: 'Đoạn nghe nêu rõ: "begins at ten fifteen (10:15) in Innovation Hall."'
+            },
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'male-us',
+              audioScript: 'Cybersecurity experts advise teenagers to enable two-factor authentication and avoid clicking unknown links sent through public Wi-Fi networks.',
+              ipaText: '/ˌsaɪbəsɪˈkjʊərəti ˈekspɜːts ədˈvaɪz ˈtiːneɪdʒəz tuː ɪˈneɪbl tuː ˈfæktər ɔːˌθentɪˈkeɪʃn/.',
+              text: '[Phần 1: Nghe — AI IPA] What safety measure do cybersecurity experts recommend for teenagers?',
+              options: ['Sharing passwords with friends', 'Enabling two-factor authentication', 'Using only public Wi-Fi', 'Deleting all learning apps'], answerIndex: 1,
+              explanation: 'Thông tin chính xác trong bài nghe: "advise teenagers to enable two-factor authentication."'
+            }
+          ],
+          Reading: [
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'AI Tutors in Modern Classrooms: Adaptive learning platforms powered by artificial intelligence can analyze each student’s strengths and weaknesses within seconds. By generating tailored practice exercises and instant pronunciation feedback, AI helps learners progress at their own pace. Nevertheless, educators emphasize that human teachers remain irreplaceable for fostering empathy, ethical judgment, and collaborative teamwork.',
+              text: '[Phần 2: Đọc hiểu] How do AI-powered adaptive platforms support individual learners?',
+              options: ['By replacing human teachers completely', 'By generating tailored exercises and instant feedback', 'By removing all teamwork from schools', 'By grading only handwritten notebooks'], answerIndex: 1,
+              explanation: 'Dẫn chứng trực tiếp: "generating tailored practice exercises and instant pronunciation feedback."'
+            },
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'AI Tutors in Modern Classrooms: Adaptive learning platforms powered by artificial intelligence can analyze each student’s strengths and weaknesses within seconds. By generating tailored practice exercises and instant pronunciation feedback, AI helps learners progress at their own pace. Nevertheless, educators emphasize that human teachers remain irreplaceable for fostering empathy, ethical judgment, and collaborative teamwork.',
+              text: '[Phần 2: Đọc hiểu] The word "irreplaceable" in the passage is closest in meaning to ______.',
+              options: ['unnecessary', 'indispensable', 'outdated', 'temporary'], answerIndex: 1,
+              explanation: '"irreplaceable" (không thể thay thế) đồng nghĩa với "indispensable" (thiết yếu, không thể thiếu).'
+            },
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'AI Tutors in Modern Classrooms: Adaptive learning platforms powered by artificial intelligence can analyze each student’s strengths and weaknesses within seconds. By generating tailored practice exercises and instant pronunciation feedback, AI helps learners progress at their own pace. Nevertheless, educators emphasize that human teachers remain irreplaceable for fostering empathy, ethical judgment, and collaborative teamwork.',
+              text: '[Phần 2: Đọc hiểu] According to educators, which quality still requires human teachers?',
+              options: ['Instant grammar checking', 'Fostering empathy and ethical judgment', 'Counting vocabulary words', 'Storing cloud data'], answerIndex: 1,
+              explanation: 'Câu cuối nêu rõ: "human teachers remain irreplaceable for fostering empathy, ethical judgment, and collaborative teamwork."'
+            }
+          ],
+          Arrangement: [
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: '[Phần 3: Sắp xếp đoạn văn] Arrange the sentences into a coherent paragraph about using AI responsibly:<br/>a. First, students should treat AI as a brainstorming partner rather than copying its answers blindly.<br/>b. Artificial intelligence offers tremendous opportunities for high school learners if used wisely.<br/>c. In short, combining AI efficiency with independent critical thinking leads to real academic growth.<br/>d. Second, verifying facts from reliable sources helps prevent misinformation.',
+              options: ['b - a - d - c', 'a - b - d - c', 'b - d - c - a', 'c - b - a - d'], answerIndex: 0,
+              explanation: 'Mạch logic chuẩn: (b) Câu chủ đề mở đoạn -> (a) First... -> (d) Second... -> (c) In short...'
+            },
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: '[Phần 3: Sắp xếp đoạn văn] Arrange the utterances to make a natural conversation:<br/>a. Nam: I use it every evening to check my IPA pronunciation and get essay feedback.<br/>b. Hoa: Have you tried the new AI English learning app our teacher recommended?<br/>c. Hoa: That sounds awesome! I will download it tonight to prepare for our midterm test.',
+              options: ['a - b - c', 'b - a - c', 'c - a - b', 'b - c - a'], answerIndex: 1,
+              explanation: 'Hội thoại chuẩn: (b) Hoa hỏi Nam đã thử app chưa -> (a) Nam chia sẻ cách dùng -> (c) Hoa hào hứng tải về.'
+            }
+          ],
+          Writing: [
+            {
+              skill: 'Viết đoạn văn', qType: 'writing', minWords: 90,
+              passage: 'Phần 4: Viết đoạn văn Tiếng Anh (90–130 từ) theo chủ đề Công nghệ & AI.',
+              text: '[Phần 4: Viết đoạn văn] Write a paragraph (90–130 words) discussing how high school students can use digital tools and AI responsibly to improve their academic performance.',
+              options: [], answerIndex: 0,
+              explanation: 'Dàn ý chuẩn: Topic sentence (vai trò công cụ số) -> Idea 1 (cá nhân hóa việc học, luyện phát âm/ngữ pháp) -> Idea 2 (tránh lệ thuộc, luôn kiểm chứng & tự tư duy) -> Concluding sentence.'
+            }
+          ]
+        },
+        health: {
+          keywords: ['health', 'healthy', 'lifestyle', 'diet', 'sport', 'exercise', 'longevity', 'sleep', 'food', 'nutrition', 'sức khỏe', 'lối sống'],
+          Listening: [
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'female-gb',
+              audioScript: 'Doctors recommend that teenagers sleep at least eight hours a night and avoid looking at bright smartphone screens thirty minutes before bedtime.',
+              ipaText: '/ˈdɒktəz ˌrekəˈmend ðæt ˈtiːneɪdʒəz sliːp æt liːst eɪt ˈaʊəz ə naɪt/.',
+              text: '[Phần 1: Nghe — AI IPA] How long before bedtime should teenagers avoid smartphone screens?',
+              options: ['10 minutes', '20 minutes', '30 minutes', '60 minutes'], answerIndex: 2,
+              explanation: 'Thông tin trong audio: "avoid looking at bright smartphone screens thirty minutes before bedtime."'
+            },
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'male-gb',
+              audioScript: 'Joining a school jogging club three times a week not only strengthens your heart but also significantly reduces exam stress.',
+              ipaText: '/ˈdʒɔɪnɪŋ ə skuːl ˈdʒɒɡɪŋ klʌb θriː taɪmz ə wiːk nɒt ˈəʊnli ˈstreŋθnz jɔː hɑːt/.',
+              text: '[Phần 1: Nghe — AI IPA] Besides strengthening the heart, what is another benefit of jogging mentioned?',
+              options: ['It increases screen time', 'It reduces exam stress', 'It replaces healthy meals', 'It shortens sleep hours'], answerIndex: 1,
+              explanation: 'Audio nêu rõ: "but also significantly reduces exam stress."'
+            }
+          ],
+          Reading: [
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'The Science of Teen Sleep and Nutrition: Nutritionists observe that skipping breakfast forces the brain to run on low glucose levels, causing fatigue and poor concentration during morning lessons. Pairing whole grains and fresh fruit with regular physical activity boosts memory retention and emotional resilience throughout the school year.',
+              text: '[Phần 2: Đọc hiểu] What is one consequence of skipping breakfast according to the passage?',
+              options: ['Higher memory retention', 'Fatigue and poor concentration in morning classes', 'Stronger emotional resilience', 'Faster physical growth'], answerIndex: 1,
+              explanation: 'Dẫn chứng: "skipping breakfast... causing fatigue and poor concentration during morning lessons."'
+            },
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'The Science of Teen Sleep and Nutrition: Nutritionists observe that skipping breakfast forces the brain to run on low glucose levels, causing fatigue and poor concentration during morning lessons. Pairing whole grains and fresh fruit with regular physical activity boosts memory retention and emotional resilience throughout the school year.',
+              text: '[Phần 2: Đọc hiểu] The word "boosts" in the passage is closest in meaning to ______.',
+              options: ['weakens', 'enhances', 'ignores', 'delays'], answerIndex: 1,
+              explanation: '"boosts" (tăng cường, thúc đẩy) đồng nghĩa với "enhances".'
+            }
+          ],
+          Arrangement: [
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: '[Phần 3: Sắp xếp đoạn văn] Arrange the sentences to make a meaningful paragraph about a healthy lifestyle:<br/>a. First, eating a balanced diet rich in vegetables gives your body vital vitamins.<br/>b. Maintaining good physical and mental health requires consistent daily habits.<br/>c. Therefore, starting small healthy routines today will pay off for decades.<br/>d. Moreover, exercising for thirty minutes each day keeps both your body and mind energized.',
+              options: ['b - a - d - c', 'a - b - d - c', 'b - d - c - a', 'c - a - b - d'], answerIndex: 0,
+              explanation: 'Thứ tự mạch lạc: (b) Câu chủ đề -> (a) First... -> (d) Moreover... -> (c) Therefore...'
+            }
+          ],
+          Writing: [
+            {
+              skill: 'Viết đoạn văn', qType: 'writing', minWords: 90,
+              passage: 'Phần 4: Viết đoạn văn Tiếng Anh (90–130 từ) về chủ đề Sức khỏe & Lối sống lành mạnh.',
+              text: '[Phần 4: Viết đoạn văn] Write a paragraph (90–130 words) about practical habits teenagers should adopt to stay physically healthy and mentally balanced during exam season.',
+              options: [], answerIndex: 0,
+              explanation: 'Dàn ý chuẩn: Topic sentence -> Balanced diet & hydration -> Regular exercise & 8-hour sleep -> Concluding sentence.'
+            }
+          ]
+        },
+        culture: {
+          keywords: ['asean', 'heritage', 'culture', 'tourism', 'travel', 'vietnam', 'viet nam', 'tradition', 'festival', 'di sản', 'văn hóa', 'du lịch'],
+          Listening: [
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'female-gb',
+              audioScript: 'The ASEAN Youth Cultural Exchange takes place in Ha Noi next month, bringing together student delegates from ten member nations to showcase traditional music and cuisine.',
+              ipaText: '/ði ˈæsiæn juːθ ˈkʌltʃərəl ɪksˈtʃeɪndʒ teɪks pleɪs ɪn hɑː ˈnɔɪ nekst mʌnθ/.',
+              text: '[Phần 1: Nghe — AI IPA] Where will the ASEAN Youth Cultural Exchange take place next month?',
+              options: ['Bangkok', 'Ha Noi', 'Singapore', 'Jakarta'], answerIndex: 1,
+              explanation: 'Audio nêu rõ: "takes place in Ha Noi next month."'
+            },
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'male-au',
+              audioScript: 'To preserve ancient heritage sites, local authorities encourage eco-tourism and limit the number of daily visitors entering fragile caves.',
+              ipaText: '/tuː prɪˈzɜːv ˈeɪnʃənt ˈherɪtɪdʒ saɪts, ˈləʊkl ɔːˈθɒrətiz ɪnˈkʌrɪdʒ ˈiːkəʊ ˈtʊərɪzəm/.',
+              text: '[Phần 1: Nghe — AI IPA] How are local authorities protecting fragile heritage caves?',
+              options: ['By closing them permanently', 'By limiting the number of daily visitors', 'By building hotels inside them', 'By banning all photographs'], answerIndex: 1,
+              explanation: 'Dẫn chứng audio: "limit the number of daily visitors entering fragile caves."'
+            }
+          ],
+          Reading: [
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'Preserving Cultural Heritage in the Digital Age: Historical landmarks and folk arts connect younger generations with their roots. Today, museums and student clubs are using 3D virtual tours and short documentaries to promote UNESCO heritage sites globally while raising funds for restoration projects.',
+              text: '[Phần 2: Đọc hiểu] How are modern museums and student clubs promoting heritage sites?',
+              options: ['By replacing landmarks with shopping malls', 'By using 3D virtual tours and short documentaries', 'By restricting international tourists completely', 'By selling ancient artifacts online'], answerIndex: 1,
+              explanation: 'Dẫn chứng trực tiếp: "using 3D virtual tours and short documentaries to promote UNESCO heritage sites globally."'
+            },
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'Preserving Cultural Heritage in the Digital Age: Historical landmarks and folk arts connect younger generations with their roots. Today, museums and student clubs are using 3D virtual tours and short documentaries to promote UNESCO heritage sites globally while raising funds for restoration projects.',
+              text: '[Phần 2: Đọc hiểu] The word "restoration" in the passage is closest in meaning to ______.',
+              options: ['destruction', 'repair and renewal', 'abandonment', 'expansion'], answerIndex: 1,
+              explanation: '"restoration" (trùng tu, phục dựng) đồng nghĩa với "repair and renewal".'
+            }
+          ],
+          Arrangement: [
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: '[Phần 3: Sắp xếp đoạn văn] Arrange the sentences into a coherent paragraph about preserving cultural heritage:<br/>a. First, schools can organize field trips to local museums and historical monuments.<br/>b. Protecting cultural heritage is a shared responsibility of every young citizen.<br/>c. Ultimately, valuing our traditions strengthens national identity in a globalized world.<br/>d. Second, students can create bilingual social media posts to introduce folk arts to international friends.',
+              options: ['b - a - d - c', 'a - b - d - c', 'b - d - c - a', 'c - b - a - d'], answerIndex: 0,
+              explanation: 'Mạch logic chuẩn: (b) Câu chủ đề -> (a) First... -> (d) Second... -> (c) Ultimately...'
+            }
+          ],
+          Writing: [
+            {
+              skill: 'Viết đoạn văn', qType: 'writing', minWords: 90,
+              passage: 'Phần 4: Viết đoạn văn Tiếng Anh (90–130 từ) về chủ đề Di sản Văn hóa & Du lịch bền vững.',
+              text: '[Phần 4: Viết đoạn văn] Write a paragraph (90–130 words) suggesting practical ways young people can help preserve and promote local cultural heritage.',
+              options: [], answerIndex: 0,
+              explanation: 'Dàn ý chuẩn: Topic sentence -> Idea 1 (quảng bá qua video/3D/mạng xã hội) -> Idea 2 (tham gia du lịch xanh & bảo vệ di tích) -> Concluding sentence.'
+            }
+          ]
+        },
+        family: {
+          keywords: ['family', 'generation', 'parent', 'teenager', 'relationship', 'community', 'gia đình', 'thế hệ', 'cộng đồng'],
+          Listening: [
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'female-us',
+              audioScript: 'Family counselors suggest holding a screen-free dinner at least three evenings a week so parents and teenagers can openly share their daily experiences.',
+              ipaText: '/ˈfæməli ˈkaʊnsələz səˈdʒest ˈhəʊldɪŋ ə skriːn friː ˈdɪnər æt liːst θriː ˈiːvnɪŋz ə wiːk/.',
+              text: '[Phần 1: Nghe — AI IPA] Why do counselors recommend screen-free dinners three evenings a week?',
+              options: ['To save electricity', 'So parents and teenagers can openly share experiences', 'To finish homework faster', 'To cook traditional dishes'], answerIndex: 1,
+              explanation: 'Audio nêu rõ: "so parents and teenagers can openly share their daily experiences."'
+            }
+          ],
+          Reading: [
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'Bridging the Generation Gap: Differences in career views, fashion, and technology habits often spark misunderstandings between parents and teenagers. However, research confirms that active listening and mutual respect allow both generations to learn from one another—combining elders’ life wisdom with youth’s digital creativity.',
+              text: '[Phần 2: Đọc hiểu] According to research, what helps bridge the generation gap effectively?',
+              options: ['Avoiding all family discussions', 'Active listening and mutual respect', 'Banning teenagers from using technology', 'Ignoring elders’ advice'], answerIndex: 1,
+              explanation: 'Dẫn chứng: "active listening and mutual respect allow both generations to learn from one another."'
+            }
+          ],
+          Arrangement: [
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: '[Phần 3: Sắp xếp đoạn văn] Arrange the sentences into a paragraph about sharing household chores:<br/>a. First, dividing housework equally reduces stress for busy working parents.<br/>b. Sharing household chores teaches teenagers independence and responsibility.<br/>c. As a result, family bonds grow stronger when everyone contributes.<br/>d. Second, teenagers gain practical life skills such as cooking and time management.',
+              options: ['b - a - d - c', 'a - b - c - d', 'b - d - c - a', 'c - b - a - d'], answerIndex: 0,
+              explanation: 'Thứ tự: (b) Câu chủ đề -> (a) First... -> (d) Second... -> (c) As a result...'
+            }
+          ],
+          Writing: [
+            {
+              skill: 'Viết đoạn văn', qType: 'writing', minWords: 90,
+              passage: 'Phần 4: Viết đoạn văn Tiếng Anh (90–130 từ) về Gia đình & Khoảng cách thế hệ.',
+              text: '[Phần 4: Viết đoạn văn] Write a paragraph (90–130 words) explaining how parents and teenagers can narrow the generation gap in modern families.',
+              options: [], answerIndex: 0,
+              explanation: 'Dàn ý: Topic sentence -> Open communication & active listening -> Respecting differences & shared activities -> Conclusion.'
+            }
+          ]
+        },
+        education: {
+          keywords: ['education', 'school', 'learning', 'study', 'career', 'job', 'university', 'exam', 'giáo dục', 'học tập', 'nghề nghiệp'],
+          Listening: [
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'male-gb',
+              audioScript: 'Career advisors highlight that lifelong learning and strong English communication skills are among the top qualities employers seek in university graduates.',
+              ipaText: '/kəˈrɪər ədˈvaɪzəz ˈhaɪlaɪt ðæt ˈlaɪflɒŋ ˈlɜːnɪŋ ænd strɒŋ ˈɪŋɡlɪʃ kəˌmjuːnɪˈkeɪʃn skɪlz/.',
+              text: '[Phần 1: Nghe — AI IPA] What qualities do employers highly value in graduates according to career advisors?',
+              options: ['Memorizing old textbooks', 'Lifelong learning and English communication skills', 'Working only independently', 'Avoiding digital tools'], answerIndex: 1,
+              explanation: 'Audio nêu rõ: "lifelong learning and strong English communication skills."'
+            }
+          ],
+          Reading: [
+            {
+              skill: 'Reading', qType: 'mcq',
+              passage: 'The Value of Lifelong Learning: In a rapidly evolving job market, academic degrees alone are no longer sufficient for long-term career success. Professionals who proactively attend online courses, read widely, and adapt to emerging technologies remain resilient and competitive throughout their working lives.',
+              text: '[Phần 2: Đọc hiểu] Why are academic degrees alone no longer sufficient today?',
+              options: ['Because universities are closing', 'Because the job market is evolving rapidly', 'Because online courses are mandatory by law', 'Because employers dislike degrees'], answerIndex: 1,
+              explanation: 'Câu đầu tiên nêu rõ: "In a rapidly evolving job market, academic degrees alone are no longer sufficient..."'
+            }
+          ],
+          Arrangement: [
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: '[Phần 3: Sắp xếp đoạn văn] Arrange the sentences into a paragraph about effective self-study:<br/>a. First, setting a clear weekly timetable prevents last-minute cramming.<br/>b. Developing strong self-study habits is essential for high school success.<br/>c. Consequently, disciplined learners achieve higher scores with far less anxiety.<br/>d. Second, reviewing mistakes after each practice test helps close knowledge gaps quickly.',
+              options: ['b - a - d - c', 'a - b - d - c', 'b - d - c - a', 'c - a - b - d'], answerIndex: 0,
+              explanation: 'Mạch logic: (b) Câu chủ đề -> (a) First... -> (d) Second... -> (c) Consequently...'
+            }
+          ],
+          Writing: [
+            {
+              skill: 'Viết đoạn văn', qType: 'writing', minWords: 90,
+              passage: 'Phần 4: Viết đoạn văn Tiếng Anh (90–130 từ) về Giáo dục & Tự học.',
+              text: '[Phần 4: Viết đoạn văn] Write a paragraph (90–130 words) discussing why lifelong learning and self-study skills are crucial for students in the 21st century.',
+              options: [], answerIndex: 0,
+              explanation: 'Dàn ý: Topic sentence -> Adapting to rapid change -> Building independence & problem-solving -> Concluding sentence.'
+            }
+          ]
+        }
+      };
+
+      function buildDynamicCustomTopicBank(topic) {
+        const t = topic.trim();
+        const passage = `Exploring ${t}: In recent years, ${t} has attracted growing attention from educators, researchers, and young people worldwide. Experts note that understanding ${t} not only broadens students' global perspectives but also develops critical thinking and practical communication skills. Although adapting to new trends related to ${t} requires consistent effort, collaborative projects and digital resources make learning about ${t} more engaging and accessible than ever before.`;
+        return {
+          Listening: [
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'female-gb',
+              audioScript: `Welcome everyone to today's seminar on ${t}. Our keynote presentation begins at nine thirty in Auditorium A, followed by an interactive Q and A session for all high school students.`,
+              ipaText: `/ˈwelkəm ˈevriwʌn tuː təˈdeɪz ˈsemɪnɑːr ɒn ${t.toLowerCase()}/. /aʊə ˈkiːnəʊt ˌpreznˈteɪʃn bɪˈɡɪnz æt naɪn ˈθɜːti ɪn ˌɔːdɪˈtɔːriəm eɪ/.`,
+              text: `[Phần 1: Nghe — AI IPA] What time does the keynote presentation on "${t}" begin?`,
+              options: ['8:30 AM', '9:00 AM', '9:30 AM', '10:30 AM'], answerIndex: 2,
+              explanation: `Kịch bản nghe nêu rõ: "begins at nine thirty (9:30) in Auditorium A."`
+            },
+            {
+              skill: 'Listening', qType: 'mcq', audioAccent: 'male-us',
+              audioScript: `Many students say that researching ${t} in small teams helps them improve both their English vocabulary and their public speaking confidence.`,
+              ipaText: `/ˈmeni ˈstjuːdnts seɪ ðæt rɪˈsɜːtʃɪŋ ${t.toLowerCase()} ɪn smɔːl tiːmz helps ðem ɪmˈpruːv bəʊθ ðeər ˈɪŋɡlɪʃ vəˈkæbjələri/.`,
+              text: `[Phần 1: Nghe — AI IPA] According to the speaker, what benefit do students gain from researching "${t}" in teams?`,
+              options: [
+                'They avoid taking written exams',
+                'They improve English vocabulary and speaking confidence',
+                'They finish school two hours earlier',
+                'They stop reading academic articles'
+              ], answerIndex: 1,
+              explanation: `Thông tin trong bài nghe: "helps them improve both their English vocabulary and their public speaking confidence."`
+            }
+          ],
+          Reading: [
+            {
+              skill: 'Reading', qType: 'mcq', passage,
+              text: `[Phần 2: Đọc hiểu] According to the passage, what is ONE benefit of understanding "${t}"?`,
+              options: [
+                'It eliminates the need for teamwork.',
+                'It broadens global perspectives and develops critical thinking.',
+                'It replaces all traditional school subjects.',
+                'It reduces access to digital resources.'
+              ], answerIndex: 1,
+              explanation: `Dẫn chứng trực tiếp trong đoạn đọc: "broadens students' global perspectives" và "develops critical thinking and practical communication skills."`
+            },
+            {
+              skill: 'Reading', qType: 'mcq', passage,
+              text: `[Phần 2: Đọc hiểu] The word "engaging" in the passage is closest in meaning to ______.`,
+              options: ['boring', 'captivating', 'complicated', 'expensive'], answerIndex: 1,
+              explanation: `"engaging" (lôi cuốn, hấp dẫn) đồng nghĩa với "captivating" / "interesting".`
+            },
+            {
+              skill: 'Reading', qType: 'mcq', passage,
+              text: `[Phần 2: Đọc hiểu] What makes learning about "${t}" more accessible than ever before?`,
+              options: [
+                'Shorter school semesters',
+                'Collaborative projects and digital resources',
+                'Fewer international researchers',
+                'Banning online libraries'
+              ], answerIndex: 1,
+              explanation: `Câu cuối bài đọc nêu rõ: "collaborative projects and digital resources make learning about ${t} more engaging and accessible."`
+            }
+          ],
+          Arrangement: [
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: `[Phần 3: Sắp xếp đoạn văn] Arrange the following sentences into a coherent paragraph about "${t}":<br/>a. First, exploring ${t} helps learners connect classroom theory with real-world contexts.<br/>b. Learning about ${t} plays an increasingly meaningful role in modern education.<br/>c. In conclusion, engaging deeply with ${t} prepares students well for future challenges.<br/>d. Second, discussing ${t} in English builds both analytical thinking and fluency.`,
+              options: ['b - a - d - c', 'a - b - d - c', 'b - d - c - a', 'c - b - a - d'], answerIndex: 0,
+              explanation: 'Thứ tự chuẩn mạch đoạn văn: (b) Câu chủ đề mở đoạn -> (a) First... -> (d) Second... -> (c) In conclusion...'
+            },
+            {
+              skill: 'Sắp xếp đoạn văn', qType: 'mcq',
+              text: `[Phần 3: Sắp xếp đoạn văn] Arrange the utterances to make a meaningful exchange about "${t}":<br/>a. Minh: I am preparing a short presentation on ${t} for our English club next Friday.<br/>b. Lan: Hi Minh! What topic are you working on in the library today?<br/>c. Lan: That sounds fascinating! Let me know if you need help checking your slides.`,
+              options: ['a - b - c', 'b - a - c', 'c - a - b', 'b - c - a'], answerIndex: 1,
+              explanation: 'Mạch hội thoại tự nhiên: (b) Lan hỏi Minh đang làm chủ đề gì -> (a) Minh trả lời -> (c) Lan hưởng ứng.'
+            }
+          ],
+          Writing: [
+            {
+              skill: 'Viết đoạn văn', qType: 'writing', minWords: 90,
+              passage: `Phần 4: Viết đoạn văn Tiếng Anh (90–130 từ) theo chủ đề tùy chọn: "${t}".`,
+              text: `[Phần 4: Viết đoạn văn] Write a paragraph (90–130 words) expressing your views on the importance of "${t}" for high school students today. Include specific reasons and examples.`,
+              options: [], answerIndex: 0,
+              explanation: `Gợi ý dàn ý cho chủ đề "${t}": (1) Topic sentence nêu vai trò của ${t}; (2) Lý do 1 + ví dụ thực tế; (3) Lý do 2 + giải pháp/lợi ích; (4) Concluding sentence khẳng định lại quan điểm.`
+            }
+          ]
+        };
+      }
+
+      function selectTopicAwareBank(topic) {
+        const lower = (topic || '').toLowerCase();
+        // Kiểm tra môi trường / green living
+        if (/(global warming|green|environment|climate|eco|plastic|energy|môi trường|năng lượng)/i.test(lower)) {
+          return GEMINI_4PART_POOL;
+        }
+        for (const key of Object.keys(TOPIC_BANKS)) {
+          if (TOPIC_BANKS[key].keywords.some((kw) => lower.includes(kw))) {
+            return TOPIC_BANKS[key];
+          }
+        }
+        return buildDynamicCustomTopicBank(topic);
+      }
+
       async function generateExamWithGemini() {
         const topic = $('ai-gen-topic').value.trim() || 'Technology & Environment';
         const levelVal = $('ai-gen-level').value;
@@ -3565,18 +4281,14 @@ Each JSON object must have keys: "skill", "qType" ("mcq", "writing", or "speakin
 - ${cA} Paragraph/Dialogue Arrangement questions (skill: "Sắp xếp đoạn văn", qType: "mcq", with sentences a, b, c, d and options like "b - a - d - c")
 - ${cW} Paragraph Writing questions (skill: "Viết đoạn văn", qType: "writing", minWords: 80, options: [])
 Each JSON object must have keys: "skill", "qType" ("mcq" or "writing"), "minWords", "passage", "audioScript", "ipaText", "audioAccent" ("en-GB" or "en-US"), "text", "options", "answerIndex", "explanation". Return ONLY the raw JSON array.`;
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            if (resp.ok) {
-              const data = await resp.json();
-              const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              const jsonMatch = rawOut.match(/\[[\s\S]*\]/);
-              if (jsonMatch) {
-                const arr = JSON.parse(jsonMatch[0]);
-                if (Array.isArray(arr) && arr.length) {
+            const gemRes = await callGeminiJsonArray(apiKey, prompt);
+            if (!gemRes.ok && gemRes.error) {
+              showToast(`Gemini API báo lỗi (${gemRes.error}) — đã chuyển sang AI tạo đề theo chủ đề tích hợp!`, 'warning');
+            }
+            if (gemRes.ok) {
+              const arr = gemRes.items;
+              {
+                {
                   generated = arr.map((q, i) => ({
                     id: 'gem-' + Date.now() + '-' + i,
                     skill: q.skill || 'Reading',
@@ -3627,20 +4339,50 @@ Each JSON object must have keys: "skill", "qType" ("mcq" or "writing"), "minWord
             return out;
           };
 
+          const topicBank = selectTopicAwareBank(topic);
           if (isIelts) {
-            const wPool = $('ai-ielts-writing-task')?.value === 'task1' ? GEMINI_IELTS_POOL.WritingTask1 : GEMINI_IELTS_POOL.WritingTask2;
+            const dynBank = buildDynamicCustomTopicBank(topic);
+            const ieltsLis = (topicBank.Listening || GEMINI_IELTS_POOL.Listening).map((q) => ({ ...q, skill: 'IELTS Listening' }));
+            const ieltsRea = (topicBank.Reading || GEMINI_IELTS_POOL.Reading).map((q) => ({ ...q, skill: 'IELTS Reading' }));
+            const wTaskMode = $('ai-ielts-writing-task')?.value === 'task1';
+            const ieltsWri = [{
+              skill: 'IELTS Writing',
+              qType: 'writing',
+              minWords: 100,
+              passage: wTaskMode
+                ? `IELTS Writing Task 1 — Topic: ${topic} (90–150 words: Introduction, Overview, Body 1 & 2):`
+                : `IELTS Writing Task 2 — Topic: ${topic} (100–250 words — AI chấm 4 tiêu chí TR, CC, LR, GRA):`,
+              text: wTaskMode
+                ? `The chart compares trends related to "${topic}" across three countries between 2015 and 2025, illustrating notable growth among young populations. Summarize the main features and make relevant comparisons.`
+                : `Many people argue that "${topic}" brings significant benefits to modern society, while others are concerned about its potential drawbacks. Discuss both views and give your own opinion.`,
+              options: [],
+              answerIndex: 0,
+              explanation: `Dàn ý IELTS Band 7.5+ cho chủ đề "${topic}": Paraphrase đề + Thesis rõ ràng -> Body 1 (Lợi ích + ví dụ cụ thể) -> Body 2 (Mặt hạn chế + giải pháp cân bằng) -> Kết luận.`
+            }];
+            const ieltsSpk = [{
+              skill: 'IELTS Speaking',
+              qType: 'speaking',
+              audioScript: `Describe an experience, project, or trend related to ${topic} that you find particularly interesting. You should say what it is, how you learned about it, and explain why it matters to young people today.`,
+              ipaText: `/dɪˈskraɪb ən ɪkˈspɪəriəns rɪˈleɪtɪd tuː ${topic.toLowerCase()} ðæt juː faɪnd pəˈtɪkjələli ˈɪntrəstɪŋ/`,
+              audioAccent: 'female-gb',
+              passage: `IELTS Speaking Part 2 — Cue Card (Chủ đề: ${topic}):`,
+              text: `Describe an experience, project, or trend related to "${topic}" that you find particularly interesting. Explain why it matters to young people today.`,
+              options: [],
+              answerIndex: 0,
+              explanation: `Chiến lược Band 7.5+: Dùng cụm mở đầu tự nhiên ("What strikes me most about ${topic} is..."), kết hợp ví dụ cá nhân và câu phức.`
+            }];
             generated = [
-              ...buildPart(GEMINI_IELTS_POOL.Listening, cL, 'il'),
-              ...buildPart(GEMINI_IELTS_POOL.Reading, cR, 'ir'),
-              ...buildPart(wPool, cW, 'iw'),
-              ...buildPart(GEMINI_IELTS_POOL.Speaking, cS, 'is')
+              ...buildPart(ieltsLis.length ? ieltsLis : dynBank.Listening, cL, 'il'),
+              ...buildPart(ieltsRea.length ? ieltsRea : dynBank.Reading, cR, 'ir'),
+              ...buildPart(ieltsWri, cW, 'iw'),
+              ...buildPart(ieltsSpk, cS, 'is')
             ];
           } else {
             generated = [
-              ...buildPart(GEMINI_4PART_POOL.Listening, cL, 'lis'),
-              ...buildPart(GEMINI_4PART_POOL.Reading, cR, 'rea'),
-              ...buildPart(GEMINI_4PART_POOL.Arrangement, cA, 'arr'),
-              ...buildPart(GEMINI_4PART_POOL.Writing, cW, 'wri')
+              ...buildPart(topicBank.Listening, cL, 'lis'),
+              ...buildPart(topicBank.Reading, cR, 'rea'),
+              ...buildPart(topicBank.Arrangement, cA, 'arr'),
+              ...buildPart(topicBank.Writing, cW, 'wri')
             ];
           }
         }
@@ -3658,9 +4400,10 @@ Each JSON object must have keys: "skill", "qType" ("mcq" or "writing"), "minWord
         renderDraftQuestions();
         btn.disabled = false;
         label.textContent = 'AI Gemini Soạn đề ngay';
+        const modelTag = lastUsedGeminiModel ? ` [Model: ${lastUsedGeminiModel}]` : ' [AI tích hợp sẵn]';
         statusBox.textContent = isIelts
-          ? `✓ AI Gemini đã soạn xong đề IELTS (${cL} Listening IPA, ${cR} Reading, ${cW} Writing, ${cS} Speaking) chuẩn Band 9.0. Bạn có thể xem/chỉnh sửa bên dưới rồi Xuất bản!`
-          : `✓ AI Gemini đã soạn xong ${generated.length} câu hỏi (${cL} Nghe IPA, ${cR} Đọc, ${cA} Sắp xếp đoạn văn, ${cW} Viết đoạn văn). Bạn có thể xem/chỉnh sửa bên dưới rồi Xuất bản!`;
+          ? `✓ AI Gemini${modelTag} đã soạn xong đề IELTS (${cL} Listening IPA, ${cR} Reading, ${cW} Writing, ${cS} Speaking) chuẩn Band 9.0. Bạn có thể xem/chỉnh sửa bên dưới rồi Xuất bản!`
+          : `✓ AI Gemini${modelTag} đã soạn xong ${generated.length} câu hỏi (${cL} Nghe IPA, ${cR} Đọc, ${cA} Sắp xếp đoạn văn, ${cW} Viết đoạn văn). Bạn có thể xem/chỉnh sửa bên dưới rồi Xuất bản!`;
         showToast(isIelts ? `Đã soạn xong đề IELTS (${generated.length} câu)!` : `Đã soạn xong đề 4 phần (${generated.length} câu)!`, 'success');
       }
 
@@ -3751,23 +4494,16 @@ Giải thích: Kịch bản nghe nêu rõ địa điểm "in the school library"
         let aiParsed = null;
         if (apiKey) {
           try {
-            const prompt = `Parse the following attached English exam text into a strict JSON array preserving its EXACT original structure, reading passages, paragraph arrangement sentences (a, b, c, d), writing prompts, and options A/B/C/D. Also determine the correct answerIndex (0-3) and write a concise Vietnamese explanation for every question.
-Each JSON item must have: "skill" ("Listening"|"Reading"|"Sắp xếp đoạn văn"|"Viết đoạn văn"|"Pronunciation"|"Vocabulary"|"Grammar"|"Sentence Connectors"), "qType" ("mcq"|"writing"|"speaking"), "minWords" (number), "passage" (string), "audioScript" (string), "ipaText" (string), "audioAccent" ("female-gb"), "text" (string), "options" (array of 4 strings for mcq, [] for writing), "answerIndex" (0-3), "explanation" (Vietnamese string).
+            const prompt = `You are a strict English exam digitizer. Extract EVERY SINGLE question verbatim from the exam below into a strict JSON array. DO NOT skip, merge, summarize, or invent any question! Preserve the EXACT question numbering, exact wording, exact reading passages (attach the full passage to every reading/cloze question belonging to it), exact sentences a/b/c/d/e for arrangement questions, exact writing prompts, and exact 4 options A/B/C/D. Also determine the accurate answerIndex (0-3) and write a concise Vietnamese explanation for each question.
+Each JSON item must have keys: "skill" ("Listening"|"Reading"|"Sắp xếp đoạn văn"|"Viết đoạn văn"|"Pronunciation"|"Vocabulary"|"Grammar"|"Sentence Connectors"), "qType" ("mcq"|"writing"|"speaking"), "minWords" (number), "passage" (string), "audioScript" (string), "ipaText" (string), "audioAccent" ("female-gb"), "text" (string), "options" (array of 4 strings for mcq, [] for writing), "answerIndex" (0-3), "explanation" (Vietnamese string).
 Return ONLY the raw JSON array.
 EXAM TEXT:
-${raw.slice(0, 12000)}`;
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            if (resp.ok) {
-              const data = await resp.json();
-              const out = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              const m = out.match(/\[[\s\S]*\]/);
-              if (m) {
-                const arr = JSON.parse(m[0]);
-                if (Array.isArray(arr) && arr.length) {
+${raw.slice(0, 28000)}`;
+            const gemRes = await callGeminiJsonArray(apiKey, prompt);
+            if (gemRes.ok) {
+              const arr = gemRes.items;
+              {
+                {
                   aiParsed = arr.map((q, i) => ({
                     id: 'aip-' + Date.now() + '-' + i,
                     skill: q.skill || 'Grammar',
@@ -3829,18 +4565,11 @@ ${raw.slice(0, 12000)}`;
 Return ONLY a strict JSON array where each item has: "skill", "qType" ("mcq"|"writing"|"speaking"), "minWords", "passage", "audioScript", "ipaText", "audioAccent" ("female-gb" or "male-us"), "text", "options" (4 strings for mcq, [] for writing), "answerIndex" (0-3), "explanation" (detailed Vietnamese explanation).
 SAMPLE EXAM:
 ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            if (resp.ok) {
-              const data = await resp.json();
-              const out = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              const m = out.match(/\[[\s\S]*\]/);
-              if (m) {
-                const arr = JSON.parse(m[0]);
-                if (Array.isArray(arr) && arr.length) {
+            const gemRes = await callGeminiJsonArray(apiKey, prompt);
+            if (gemRes.ok) {
+              const arr = gemRes.items;
+              {
+                {
                   cloned = arr.map((q, i) => ({
                     id: 'clone-' + Date.now() + '-' + i,
                     skill: q.skill || 'Grammar',
@@ -4085,6 +4814,124 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         };
       }
 
+      // ---------- EXPORT EXAM TO MICROSOFT WORD (.DOC - TIMES NEW ROMAN 12PT, 1-ROW OPTIONS) ----------
+      function exportExamToWord(exam, variantIndices = [0], includeKey = true) {
+        if (!exam || !exam.questions || !exam.questions.length) {
+          showToast('Chưa có câu hỏi nào để xuất file Word.', 'warning');
+          return;
+        }
+        const schoolName = (state.settings && state.settings.schoolName) || 'TRƯỜNG THPT CHUYÊN THỦ KHOA NGHĨA';
+
+        const renderOneVariantWordHtml = (vIdx, isLast) => {
+          const v = buildExamVariant(exam, vIdx);
+          let lastPassage = '';
+          const qBlocks = v.questions.map((q, i) => {
+            let passageHtml = '';
+            if (q.passage && q.passage !== lastPassage) {
+              lastPassage = q.passage;
+              passageHtml = `<p style="margin:6pt 0 4pt 0; text-align:justify; font-style:italic; background:#f8fafc; padding:5pt 8pt; border:1px solid #cbd5e1;">${escapeHtml(q.passage).replace(/\n/g, '<br/>')}</p>`;
+            }
+            const qTextClean = (q.text || '').replace(/<br\s*\/?>/gi, '<br/>');
+            if (q.qType === 'writing' || q.qType === 'speaking' || !q.options || !q.options.length) {
+              return `${passageHtml}<p style="margin:4pt 0 2pt 0;"><b>Question ${i + 1}:</b> ${qTextClean}</p><p style="margin:2pt 0 6pt 0; color:#475569;">....................................................................................................................................................................<br/>....................................................................................................................................................................<br/>....................................................................................................................................................................</p>`;
+            }
+            // Tự động chia layout đáp án tiết kiệm giấy theo độ dài:
+            // - Ngắn (max <= 18 ký tự): 1 dòng (4 cột x 25%)
+            // - Dài vừa (19..42 ký tự): 2 dòng (2 cột x 50%: A-B / C-D)
+            // - Quá dài (> 42 ký tự): nhiều dòng (mỗi đáp án 1 dòng riêng)
+            const opts4 = q.options.slice(0, 4);
+            const maxLen = Math.max(...opts4.map((o) => String(o || '').trim().length));
+            let optsHtml = '';
+            if (maxLen <= 18) {
+              const tds = opts4.map((opt, oi) =>
+                `<td width="25%" valign="top" style="border:none; padding:1pt 6pt 2pt 0; font-family:'Times New Roman', serif; font-size:12pt;"><b>${LETTERS[oi]}.</b> ${escapeHtml(opt)}</td>`
+              ).join('');
+              optsHtml = `<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; border:none; margin:0 0 3pt 0; table-layout:fixed;"><tr>${tds}</tr></table>`;
+            } else if (maxLen <= 42) {
+              optsHtml = `<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; border:none; margin:0 0 3pt 0; table-layout:fixed;">
+                <tr>
+                  <td width="50%" valign="top" style="border:none; padding:1pt 8pt 2pt 0; font-family:'Times New Roman', serif; font-size:12pt;"><b>A.</b> ${escapeHtml(opts4[0] || '')}</td>
+                  <td width="50%" valign="top" style="border:none; padding:1pt 0 2pt 0; font-family:'Times New Roman', serif; font-size:12pt;"><b>B.</b> ${escapeHtml(opts4[1] || '')}</td>
+                </tr>
+                <tr>
+                  <td width="50%" valign="top" style="border:none; padding:1pt 8pt 2pt 0; font-family:'Times New Roman', serif; font-size:12pt;"><b>C.</b> ${escapeHtml(opts4[2] || '')}</td>
+                  <td width="50%" valign="top" style="border:none; padding:1pt 0 2pt 0; font-family:'Times New Roman', serif; font-size:12pt;"><b>D.</b> ${escapeHtml(opts4[3] || '')}</td>
+                </tr>
+              </table>`;
+            } else {
+              optsHtml = opts4.map((opt, oi) =>
+                `<p style="margin:1pt 0 2pt 14pt; font-family:'Times New Roman', serif; font-size:12pt;"><b>${LETTERS[oi]}.</b> ${escapeHtml(opt)}</p>`
+              ).join('');
+            }
+            return `${passageHtml}<p style="margin:4pt 0 1pt 0;"><b>Question ${i + 1}:</b> ${qTextClean}</p>${optsHtml}`;
+          }).join('');
+
+          const keyCells = v.questions.map((q, i) => {
+            const ans = (q.qType === 'writing' || q.qType === 'speaking') ? 'Tự luận' : (LETTERS[q.answerIndex] || 'A');
+            return `<td style="border:1px solid #000; padding:2pt 4pt; text-align:center; font-size:11pt;"><b>${i + 1}.</b> ${ans}</td>`;
+          });
+          // Chia bảng đáp án thành các hàng 10 câu cho gọn giấy
+          let keyRowsHtml = '';
+          for (let r = 0; r < keyCells.length; r += 10) {
+            keyRowsHtml += `<tr>${keyCells.slice(r, r + 10).join('')}</tr>`;
+          }
+          const keySection = includeKey
+            ? `<p style="margin:8pt 0 3pt 0; font-weight:bold; text-align:center;">ĐÁP ÁN MÃ ĐỀ ${v.variantCode}</p><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-bottom:8pt;">${keyRowsHtml}</table>`
+            : '';
+
+          return `
+            <div style="font-family:'Times New Roman', serif; font-size:12pt; line-height:1.15;">
+              <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; border:none; margin-bottom:6pt;">
+                <tr>
+                  <td width="48%" align="center" valign="top" style="border:none; font-size:12pt;">
+                    <b>${escapeHtml(schoolName)}</b><br/>
+                    <span>ĐỀ KIỂM TRA MÔN TIẾNG ANH</span>
+                  </td>
+                  <td width="52%" align="center" valign="top" style="border:none; font-size:12pt;">
+                    <b>${escapeHtml(exam.title.toUpperCase())}</b><br/>
+                    <i>Thời gian làm bài: ${exam.duration} phút — <b>Mã đề: ${v.variantCode}</b></i>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:2pt 0 8pt 0; border-bottom:1px solid #000; padding-bottom:4pt;">
+                <b>Họ và tên thí sinh:</b> .................................................................... &nbsp;&nbsp; <b>Lớp:</b> .................. &nbsp;&nbsp; <b>SBD:</b> ................
+              </p>
+              ${qBlocks}
+              ${keySection}
+            </div>
+            ${!isLast ? '<br clear="all" style="page-break-before:always" />' : ''}
+          `;
+        };
+
+        const bodyContent = variantIndices.map((vi, idx) => renderOneVariantWordHtml(vi, idx === variantIndices.length - 1)).join('');
+        const wordDoc = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8" />
+            <title>${escapeHtml(exam.title)}</title>
+            <style>
+              @page { size: A4; margin: 1.5cm 1.5cm 1.5cm 1.8cm; }
+              body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.15; color: #000000; }
+              p { margin: 3pt 0; font-family: 'Times New Roman', Times, serif; font-size: 12pt; }
+              table { font-family: 'Times New Roman', Times, serif; font-size: 12pt; }
+            </style>
+          </head>
+          <body>${bodyContent}</body>
+          </html>
+        `;
+
+        const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeTitle = (exam.pin || 'De_Tieng_Anh').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const suffix = variantIndices.length > 1 ? `_${variantIndices.length}_Ma_De` : `_Ma_${101 + variantIndices[0]}`;
+        a.download = `${safeTitle}${suffix}_TimesNewRoman12.doc`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Đã xuất file Word (Times New Roman 12pt, đáp án 1 hàng) gồm ${variantIndices.length} mã đề!`, 'success');
+      }
+
       function showShufflePreviewModal(exam) {
         if (!exam.questions.length) {
           showToast('Cần ít nhất 1 câu hỏi để xem trước mã đề trộn.', 'warning');
@@ -4115,10 +4962,16 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           <div id="modal-variant-content">${renderVariantHtml(0)}</div>
         `;
 
-        openModal(`Xem trước các mã đề đã trộn — ${exam.title}`, tabsHtml);
+        let activePreviewVariantIdx = 0;
+        openModal(`Xem trước các mã đề đã trộn — ${exam.title}`, tabsHtml, [
+          { label: 'Đóng', variant: 'secondary', onClick: closeModal },
+          { label: '📄 Xuất Word mã đang xem', variant: 'secondary', onClick: () => exportExamToWord(exam, [activePreviewVariantIdx], true) },
+          { label: `📄 Xuất Word cả ${count} mã đề`, variant: 'primary', onClick: () => exportExamToWord(exam, Array.from({ length: count }, (_, i) => i), true) }
+        ]);
         document.querySelectorAll('.prev-v-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.prevV);
+            activePreviewVariantIdx = idx;
             document.querySelectorAll('.prev-v-btn').forEach((b) => {
               b.className = b === btn ? 'prev-v-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'prev-v-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
             });
@@ -4129,6 +4982,12 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
 
       $('btn-preview-shuffle').addEventListener('click', () => {
         showShufflePreviewModal(getDraftExamObject());
+      });
+
+      $('btn-export-draft-word').addEventListener('click', () => {
+        const draftEx = getDraftExamObject();
+        const cnt = draftEx.shuffleConfig.variantCount || 1;
+        exportExamToWord(draftEx, Array.from({ length: cnt }, (_, i) => i), true);
       });
 
       $('btn-publish-exam').addEventListener('click', () => {
@@ -4176,6 +5035,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                 <div class="flex items-center gap-1.5">
                   <button data-ex-copy="${escapeHtml(ex.pin)}" type="button" class="ex-copy-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">Copy mã gửi HS</button>
                   <button data-ex-prev="${ex.id}" type="button" class="ex-prev-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Xem mã trộn</button>
+                  <button data-ex-word="${ex.id}" type="button" class="ex-word-btn px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition">Xuất Word</button>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button data-ex-toggle="${ex.id}" type="button" class="ex-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${ex.isOpen ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${ex.isOpen ? '■ Kết thúc phòng thi' : '▶ Mở phòng thi'}</button>
@@ -4190,6 +5050,13 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         grid.querySelectorAll('.ex-prev-btn').forEach((b) => b.addEventListener('click', () => {
           const ex = state.exams.find((x) => x.id === b.dataset.exPrev);
           if (ex) showShufflePreviewModal(ex);
+        }));
+        grid.querySelectorAll('.ex-word-btn').forEach((b) => b.addEventListener('click', () => {
+          const ex = state.exams.find((x) => x.id === b.dataset.exWord);
+          if (ex) {
+            const cnt = ex.shuffleConfig?.variantCount || 1;
+            exportExamToWord(ex, Array.from({ length: cnt }, (_, i) => i), true);
+          }
         }));
         grid.querySelectorAll('.ex-toggle-btn').forEach((b) => b.addEventListener('click', () => {
           if (!state.user || (state.user.role !== 'teacher' && state.user.role !== 'admin')) {
@@ -4928,11 +5795,13 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               skill: sk,
               studentText: typeof chosen === 'string' ? chosen : '',
               ieltsBand: evalRes.band,
+              rubricDetails: evalRes.rubricDetails || null,
+              criteria: evalRes.criteria || null,
               options: [],
               answerIndex: 0,
               chosenIndex: null,
               isCorrect: ok,
-              aiExplanation: evalRes.feedback + (q.explanation ? ' | ' + q.explanation : '')
+              aiExplanation: evalRes.feedback + (q.explanation ? ' | Gợi ý chuẩn: ' + q.explanation : '')
             };
           }
 
@@ -4950,11 +5819,13 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               audioAccent: q.audioAccent || 'en-GB',
               studentText: typeof chosen === 'string' ? chosen : '',
               ieltsBand: evalRes.band,
+              rubricDetails: evalRes.rubricDetails || null,
+              criteria: evalRes.criteria || null,
               options: [],
               answerIndex: 0,
               chosenIndex: null,
               isCorrect: ok,
-              aiExplanation: evalRes.feedback + (q.explanation ? ' | ' + q.explanation : '')
+              aiExplanation: evalRes.feedback + (q.explanation ? ' | Gợi ý chuẩn: ' + q.explanation : '')
             };
           }
 
@@ -5081,7 +5952,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         $('res-ai-feedback').innerHTML = `
           <p class="font-semibold text-slate-900">${escapeHtml(fb.opening)}</p>
           <p class="text-xs sm:text-sm text-emerald-800"><strong>✓ Điểm mạnh:</strong> ${escapeHtml(fb.strengthText)}</p>
-          <p class="text-xs sm:text-sm text-indigo-900"><strong>→ Gợi ý ôn tập:</strong> ${escapeHtml(fb.weakText)}</p>
+          <div class="text-xs sm:text-sm text-indigo-900 whitespace-pre-line"><strong>→ Phân tích &amp; Lộ trình cải thiện chuyên môn:</strong> ${escapeHtml(fb.weakText)}</div>
         `;
 
         // Skill bars
@@ -5134,12 +6005,36 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
             </div>
             <p class="text-sm font-semibold text-slate-900">${d.questionText}</p>
             ${(d.qType === 'writing' || d.qType === 'speaking') ? `
-              <div class="p-3 rounded-xl bg-white border border-violet-200 text-xs space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-violet-800">${d.qType === 'writing' ? '✍️ Bài viết của bạn' : '🎙️ Câu trả lời Speaking của bạn'}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 font-extrabold">Band ${(d.ieltsBand || 0).toFixed(1)}</span>
+              <div class="p-3.5 rounded-xl bg-white border border-violet-200 text-xs space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-bold text-violet-900">${d.qType === 'writing' ? '✍️ Bài viết của bạn' : '🎙️ Câu trả lời Speaking của bạn'}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-violet-600 text-white font-extrabold">Band ${(d.ieltsBand || 0).toFixed(1)}</span>
+                    <button type="button" data-deep-ai="${d.num - 1}" class="deep-ai-review-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition">✨ AI Gemini Sửa chi tiết từng câu</button>
+                  </div>
                 </div>
-                <div class="text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(d.studentText || '(Bỏ trống)')}</div>
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(d.studentText || '(Bỏ trống)')}</div>
+                ${d.rubricDetails ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${Object.entries(d.rubricDetails).filter(([k]) => ['TR','CC','LR','GRA','FC','PR'].includes(k)).map(([k, txt]) => {
+                      const names = { TR: 'Task Response', CC: 'Coherence & Cohesion', LR: 'Lexical Resource', GRA: 'Grammar Range & Accuracy', FC: 'Fluency & Coherence', PR: 'Pronunciation & IPA' };
+                      return `<div class="p-2.5 rounded-lg bg-violet-50/70 border border-violet-100"><div class="font-bold text-violet-900 text-[11px]">${names[k] || k}</div><div class="text-slate-700 mt-0.5 leading-snug">${escapeHtml(txt)}</div></div>`;
+                    }).join('')}
+                  </div>
+                  ${d.rubricDetails.errors && d.rubricDetails.errors.length ? `
+                    <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 space-y-1">
+                      <div class="font-bold text-rose-800 text-[11px]">🔧 Lỗi ngữ pháp phát hiện cần sửa:</div>
+                      ${d.rubricDetails.errors.map((e) => `<div class="text-rose-900">• <strong>${escapeHtml(e.err)}:</strong> ${escapeHtml(e.fix)}</div>`).join('')}
+                    </div>
+                  ` : ''}
+                  ${d.rubricDetails.upgrades && d.rubricDetails.upgrades.length ? `
+                    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
+                      <div class="font-bold text-emerald-900 text-[11px]">🚀 Gợi ý nâng cấp từ vựng lên Band 7.5+ (C1):</div>
+                      ${d.rubricDetails.upgrades.map((u) => `<div class="text-emerald-900">• Thay <span class="line-through text-rose-700">"${escapeHtml(u.from)}"</span> → <strong class="text-emerald-800">${escapeHtml(u.to)}</strong></div>`).join('')}
+                    </div>
+                  ` : ''}
+                ` : ''}
+                <div id="deep-ai-out-${d.num - 1}" class="hidden p-3 rounded-lg bg-indigo-50/80 border border-indigo-200 text-indigo-950 whitespace-pre-wrap leading-relaxed"></div>
               </div>
             ` : `
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -5178,6 +6073,64 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               const vSpec = sel ? sel.value : (item.audioAccent || 'female-gb');
               speakAIText(item.audioScript, vSpec, 0.92);
             }
+          });
+        });
+
+        list.querySelectorAll('.deep-ai-review-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const idx = Number(btn.dataset.deepAi);
+            const item = sub.details[idx];
+            const outEl = $('deep-ai-out-' + idx);
+            if (!item || !outEl) return;
+            if (!item.studentText || item.studentText.trim().length < 10) {
+              showToast('Chưa có bài viết/câu trả lời đủ dài để AI sửa chi tiết.', 'warning');
+              return;
+            }
+            outEl.classList.remove('hidden');
+            outEl.textContent = '✨ AI Examiner đang phân tích lỗi sai từng câu và viết bản nâng cấp Band 7.5+...';
+            const apiKey = loadLocalGeminiKey() || ($('ai-gemini-apikey') ? $('ai-gemini-apikey').value.trim() : '');
+            if (apiKey) {
+              const models = getOrderedGeminiModels();
+              const prompt = `Bạn là giám khảo IELTS (Examiner Band 8.5+) chuyên nghiệp. Hãy chấm và sửa bài ${item.qType === 'speaking' ? 'IELTS Speaking' : 'IELTS Writing'} sau đây bằng tiếng Việt ngắn gọn, chuyên môn cao:
+Đề bài: ${item.questionText}
+Bài làm của học sinh: ${item.studentText}
+
+Trình bày rõ 4 mục:
+1. Đánh giá 4 tiêu chí chuẩn IELTS (kèm Band ước tính).
+2. Chỉ rõ từng lỗi ngữ pháp / dùng từ trong bài làm và cách sửa chính xác (trích dẫn câu gốc -> câu sửa).
+3. Gợi ý 4–5 cụm từ / collocations Band 7.5–8.0 phù hợp chủ đề.
+4. Một đoạn viết lại mẫu nâng cấp (Band 7.5+ Upgrade) dựa trên chính ý của học sinh.`;
+              for (const model of models) {
+                try {
+                  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                  });
+                  if (r.ok) {
+                    const d = await r.json();
+                    const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (txt) {
+                      outEl.textContent = `[AI Examiner — ${model}]
+
+${txt.trim()}`;
+                      return;
+                    }
+                  }
+                } catch (e) {}
+              }
+            }
+            // Fallback chuyên môn cục bộ nếu chưa nạp Gemini API Key
+            const upgSentence = item.studentText
+              .replace(/very important/gi, 'of paramount importance')
+              .replace(/very good/gi, 'highly effective')
+              .replace(/a lot of/gi, 'a wide range of')
+              .replace(/I think/gi, 'From my perspective,');
+            outEl.textContent = `[AI Examiner — Chế độ tích hợp]
+• Nhận xét chuyên sâu: Bài làm đạt khoảng Band ${(item.ieltsBand || 5.5).toFixed(1)}. Để bứt phá lên Band 7.5+, hãy đảm bảo mỗi luận điểm đều đi kèm 1 ví dụ cụ thể và dùng ít nhất 2 câu phức (mệnh đề quan hệ không xác định / câu điều kiện / nhượng bộ).
+• Phiên bản tinh chỉnh từ vựng tham khảo:
+"${upgSentence}"
+(Mẹo: Nạp Gemini API Key ở Cổng Giáo viên để AI Examiner chấm & sửa chi tiết từng câu theo thời gian thực!)`;
           });
         });
       }
@@ -5387,6 +6340,30 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
             pullFromSheets(true);
           }
         } catch (e) {}
+        const savedKey = loadLocalGeminiKey();
+        if (savedKey && $('ai-gemini-apikey')) $('ai-gemini-apikey').value = savedKey;
+        try {
+          const savedModel = localStorage.getItem(LOCAL_GEMINI_MODEL_STORAGE);
+          if (savedModel && $('ai-gemini-model')) $('ai-gemini-model').value = savedModel;
+        } catch (e) {}
+        document.querySelectorAll('.btn-toggle-fullscreen').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+              const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+              if (req) {
+                Promise.resolve(req.call(docEl)).catch(() => {
+                  showToast('Trên iPhone/Safari: bấm nút Chia sẻ → "Thêm vào MH chính" để mở full màn hình như App!', 'info');
+                });
+              } else {
+                showToast('Trên iPhone/Safari: bấm nút Chia sẻ → "Thêm vào MH chính" để mở full màn hình như App!', 'info');
+              }
+            } else {
+              const exit = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+            }
+          });
+        });
         if (window.lucide) lucide.createIcons();
       });
     })();
