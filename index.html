@@ -550,14 +550,15 @@
                       <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro (Chuyên sâu IELTS / Chuyên Anh)</option>
                       <option value="gemini-2.5-flash-lite">🚀 Gemini 2.5 Flash-Lite (Siêu nhanh, tiết kiệm)</option>
                       <option value="gemini-2.0-flash">💎 Gemini 2.0 Flash (Ổn định)</option>
-                      <option value="gemini-1.5-pro">📚 Gemini 1.5 Pro (Dự phòng học thuật)</option>
+                      <option value="gemini-2.0-flash-lite">🪶 Gemini 2.0 Flash-Lite (Nhẹ &amp; Ổn định)</option>
                     </select>
                   </div>
                   <div class="sm:col-span-7">
                     <label for="ai-gemini-apikey" class="block text-[11px] font-semibold text-slate-600 mb-1">Gemini API Key (lưu riêng trên máy này)</label>
                     <div class="flex gap-1.5">
                       <input id="ai-gemini-apikey" type="password" placeholder="Dán khóa từ aistudio.google.com/apikey..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-indigo-500" />
-                      <button id="btn-save-gemini-key" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold transition shrink-0">Lưu khóa trên máy</button>
+                      <button id="btn-save-gemini-key" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold transition shrink-0">Lưu khóa</button>
+                      <button id="btn-test-gemini-key" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition shrink-0">Test API</button>
                     </div>
                   </div>
                 </div>
@@ -3469,7 +3470,7 @@ ${actionSteps.join('\n')}`
 
       function getOrderedGeminiModels() {
         const chosen = $('ai-gemini-model') ? $('ai-gemini-model').value : 'gemini-2.5-flash';
-        const all = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-pro'];
+        const all = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-lite'];
         if (!chosen || chosen === 'auto') return all;
         return [chosen, ...all.filter((m) => m !== chosen)];
       }
@@ -3489,8 +3490,7 @@ ${actionSteps.join('\n')}`
             const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey
+                'Content-Type': 'application/json'
               },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
@@ -3515,7 +3515,7 @@ ${actionSteps.join('\n')}`
               if (Array.isArray(arr) && arr.length) { lastUsedGeminiModel = model; return { ok: true, items: arr, model }; }
             } else {
               const errData = await resp.json().catch(() => ({}));
-              lastErr = errData?.error?.message || `HTTP ${resp.status}`;
+              if (!lastErr) lastErr = `[${model}] ${errData?.error?.message || 'HTTP ' + resp.status}`;
             }
           } catch (e) {
             lastErr = e.message || 'Lỗi mạng';
@@ -3528,6 +3528,25 @@ ${actionSteps.join('\n')}`
         const k = $('ai-gemini-apikey').value.trim();
         saveLocalGeminiKey(k);
         showToast(k ? 'Đã lưu Gemini API Key an toàn trên trình duyệt máy này!' : 'Đã xóa Gemini API Key khỏi máy này.', k ? 'success' : 'info');
+      });
+
+      $('btn-test-gemini-key').addEventListener('click', async () => {
+        const k = $('ai-gemini-apikey').value.trim();
+        if (!k) { showToast('Vui lòng dán Gemini API Key trước khi kiểm tra!', 'warning'); return; }
+        saveLocalGeminiKey(k);
+        const statusBox = $('ai-gen-status');
+        if (statusBox) {
+          statusBox.classList.remove('hidden');
+          statusBox.textContent = 'Đang kiểm tra kết nối trực tiếp với Google Gemini API...';
+        }
+        const testRes = await callGeminiJsonArray(k, 'Return ONLY this exact JSON array: [{"ok":true}]');
+        if (testRes.ok) {
+          if (statusBox) statusBox.textContent = `✓ Kết nối Gemini API THÀNH CÔNG với model [${testRes.model}]! Bạn có thể soạn đề ngay.`;
+          showToast(`Kết nối Gemini thành công (${testRes.model})!`, 'success');
+        } else {
+          if (statusBox) statusBox.textContent = `✕ Kiểm tra thất bại: ${testRes.error}`;
+          showToast(`Lỗi API Key: ${testRes.error}`, 'error');
+        }
       });
 
       // ---------- AI GEMINI EXAM GENERATOR ENGINE (4-PART STRUCTURE) ----------
@@ -6104,7 +6123,7 @@ Trình bày rõ 4 mục:
                 try {
                   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
                   });
                   if (r.ok) {
