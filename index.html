@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-title" content="EngExam AI" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>EngExam AI Studio — Hệ thống Thi & Chấm bài Tiếng Anh Thông minh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +19,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -273,6 +277,10 @@
               </div>
             </button>
           </div>
+          <button id="btn-install-pwa" type="button" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="smartphone" class="w-4 h-4 text-amber-300"></i>
+            Cài đặt EngExam AI thành App (Android / iPhone / PC)
+          </button>
         </div>
       </div>
     </div>
@@ -497,22 +505,22 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div class="p-3 rounded-xl bg-white border border-sky-200 shadow-sm">
                     <label for="ai-cnt-listening" class="block text-[11px] font-bold text-sky-900 mb-1">1. Phần Nghe</label>
-                    <input id="ai-cnt-listening" type="number" min="0" max="10" value="2" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-sky-200 text-sm font-bold text-slate-900 outline-none focus:border-sky-500" />
+                    <input id="ai-cnt-listening" type="number" min="0" value="2" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-sky-200 text-sm font-bold text-slate-900 outline-none focus:border-sky-500" />
                     <div class="text-[10px] text-slate-500 mt-1">AI đọc IPA / Audio</div>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-emerald-200 shadow-sm">
                     <label for="ai-cnt-reading" class="block text-[11px] font-bold text-emerald-900 mb-1">2. Phần Đọc</label>
-                    <input id="ai-cnt-reading" type="number" min="0" max="10" value="3" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500" />
+                    <input id="ai-cnt-reading" type="number" min="0" value="3" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500" />
                     <div class="text-[10px] text-slate-500 mt-1">Đọc hiểu đoạn văn</div>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-amber-200 shadow-sm">
                     <label for="ai-cnt-arrangement" class="block text-[11px] font-bold text-amber-900 mb-1">3. Sắp xếp đoạn văn</label>
-                    <input id="ai-cnt-arrangement" type="number" min="0" max="10" value="2" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-amber-200 text-sm font-bold text-slate-900 outline-none focus:border-amber-500" />
+                    <input id="ai-cnt-arrangement" type="number" min="0" value="2" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-amber-200 text-sm font-bold text-slate-900 outline-none focus:border-amber-500" />
                     <div class="text-[10px] text-slate-500 mt-1">Thứ tự a-b-c-d-e</div>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-violet-200 shadow-sm">
                     <label for="ai-cnt-writing" class="block text-[11px] font-bold text-violet-900 mb-1">4. Viết đoạn văn</label>
-                    <input id="ai-cnt-writing" type="number" min="0" max="5" value="1" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-violet-200 text-sm font-bold text-slate-900 outline-none focus:border-violet-500" />
+                    <input id="ai-cnt-writing" type="number" min="0" value="1" class="ai-part-cnt w-full px-2.5 py-1.5 rounded-lg border border-violet-200 text-sm font-bold text-slate-900 outline-none focus:border-violet-500" />
                     <div class="text-[10px] text-slate-500 mt-1">AI chấm tự động</div>
                   </div>
                 </div>
@@ -528,25 +536,25 @@
                   </select>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div class="p-3 rounded-xl bg-white border border-sky-200 shadow-sm">
-                    <label for="ai-ielts-cnt-lis" class="block text-[11px] font-bold text-sky-900 mb-1">1. IELTS Listening</label>
-                    <input id="ai-ielts-cnt-lis" type="number" min="0" max="10" value="2" class="ai-ielts-cnt w-full px-2.5 py-1.5 rounded-lg border border-sky-200 text-sm font-bold text-slate-900 outline-none focus:border-sky-500" />
-                    <div class="text-[10px] text-slate-500 mt-1">Section 1–4 (IPA)</div>
+                  <div class="p-3 rounded-xl bg-white border border-sky-200 shadow-sm space-y-1.5">
+                    <label for="ai-ielts-cnt-lis" class="block text-[11px] font-bold text-sky-900">1. IELTS Listening</label>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-cnt-lis" type="number" min="0" value="2" class="ai-ielts-cnt w-full px-2 py-1 rounded-lg border border-sky-200 text-sm font-bold text-slate-900 outline-none focus:border-sky-500" /><span class="text-[10px] text-slate-500 shrink-0">câu</span></div>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-time-lis" type="number" min="1" value="10" class="ai-ielts-time w-full px-2 py-1 rounded-lg border border-sky-100 bg-sky-50/50 text-xs font-semibold text-sky-900 outline-none" /><span class="text-[10px] text-sky-700 shrink-0">phút</span></div>
                   </div>
-                  <div class="p-3 rounded-xl bg-white border border-emerald-200 shadow-sm">
-                    <label for="ai-ielts-cnt-rea" class="block text-[11px] font-bold text-emerald-900 mb-1">2. IELTS Reading</label>
-                    <input id="ai-ielts-cnt-rea" type="number" min="0" max="10" value="3" class="ai-ielts-cnt w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500" />
-                    <div class="text-[10px] text-slate-500 mt-1">T/F/NG &amp; MCQ</div>
+                  <div class="p-3 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-1.5">
+                    <label for="ai-ielts-cnt-rea" class="block text-[11px] font-bold text-emerald-900">2. IELTS Reading</label>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-cnt-rea" type="number" min="0" value="3" class="ai-ielts-cnt w-full px-2 py-1 rounded-lg border border-emerald-200 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500" /><span class="text-[10px] text-slate-500 shrink-0">câu</span></div>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-time-rea" type="number" min="1" value="15" class="ai-ielts-time w-full px-2 py-1 rounded-lg border border-emerald-100 bg-emerald-50/50 text-xs font-semibold text-emerald-900 outline-none" /><span class="text-[10px] text-emerald-700 shrink-0">phút</span></div>
                   </div>
-                  <div class="p-3 rounded-xl bg-white border border-violet-200 shadow-sm">
-                    <label for="ai-ielts-cnt-wri" class="block text-[11px] font-bold text-violet-900 mb-1">3. IELTS Writing</label>
-                    <input id="ai-ielts-cnt-wri" type="number" min="0" max="3" value="1" class="ai-ielts-cnt w-full px-2.5 py-1.5 rounded-lg border border-violet-200 text-sm font-bold text-slate-900 outline-none focus:border-violet-500" />
-                    <div class="text-[10px] text-slate-500 mt-1">AI chấm TR/CC/LR/GRA</div>
+                  <div class="p-3 rounded-xl bg-white border border-violet-200 shadow-sm space-y-1.5">
+                    <label for="ai-ielts-cnt-wri" class="block text-[11px] font-bold text-violet-900">3. IELTS Writing</label>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-cnt-wri" type="number" min="0" value="1" class="ai-ielts-cnt w-full px-2 py-1 rounded-lg border border-violet-200 text-sm font-bold text-slate-900 outline-none focus:border-violet-500" /><span class="text-[10px] text-slate-500 shrink-0">câu</span></div>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-time-wri" type="number" min="1" value="20" class="ai-ielts-time w-full px-2 py-1 rounded-lg border border-violet-100 bg-violet-50/50 text-xs font-semibold text-violet-900 outline-none" /><span class="text-[10px] text-violet-700 shrink-0">phút</span></div>
                   </div>
-                  <div class="p-3 rounded-xl bg-white border border-rose-200 shadow-sm">
-                    <label for="ai-ielts-cnt-spk" class="block text-[11px] font-bold text-rose-900 mb-1">4. IELTS Speaking</label>
-                    <input id="ai-ielts-cnt-spk" type="number" min="0" max="4" value="1" class="ai-ielts-cnt w-full px-2.5 py-1.5 rounded-lg border border-rose-200 text-sm font-bold text-slate-900 outline-none focus:border-rose-500" />
-                    <div class="text-[10px] text-slate-500 mt-1">Part 1–3 + Thu âm</div>
+                  <div class="p-3 rounded-xl bg-white border border-rose-200 shadow-sm space-y-1.5">
+                    <label for="ai-ielts-cnt-spk" class="block text-[11px] font-bold text-rose-900">4. IELTS Speaking</label>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-cnt-spk" type="number" min="0" value="1" class="ai-ielts-cnt w-full px-2 py-1 rounded-lg border border-rose-200 text-sm font-bold text-slate-900 outline-none focus:border-rose-500" /><span class="text-[10px] text-slate-500 shrink-0">câu</span></div>
+                    <div class="flex items-center gap-1"><input id="ai-ielts-time-spk" type="number" min="1" value="10" class="ai-ielts-time w-full px-2 py-1 rounded-lg border border-rose-100 bg-rose-50/50 text-xs font-semibold text-rose-900 outline-none" /><span class="text-[10px] text-rose-700 shrink-0">phút</span></div>
                   </div>
                 </div>
               </div>
@@ -787,6 +795,14 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
               <i data-lucide="download" class="w-4 h-4"></i>
               Xuất CSV bảng điểm
             </button>
+            <button id="btn-export-vnedu" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">
+              <i data-lucide="table-2" class="w-4 h-4"></i>
+              Xuất Excel vnEdu
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold cursor-pointer">
+              <input id="toggle-leaderboard" type="checkbox" checked class="accent-amber-600 w-3.5 h-3.5" />
+              🏆 Bảng vàng HS
+            </label>
             <button id="btn-backup-history" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">
               <i data-lucide="archive" class="w-4 h-4"></i>
               Sao lưu lịch sử
@@ -1000,6 +1016,18 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
           </div>
         </div>
 
+        <!-- Student Leaderboard (Controlled by Teacher Toggle) -->
+        <div id="s-leaderboard-card" class="bg-white rounded-2xl border border-amber-200/90 p-5 shadow-sm">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="text-lg">🏆</span>
+              Bảng vàng thi đua — Top Học sinh xuất sắc
+            </h2>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Cập nhật tự động</span>
+          </div>
+          <div id="s-leaderboard-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+
         <!-- Exams Status Directory (Requires PIN from Teacher to enter) -->
         <div>
           <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
@@ -1018,6 +1046,12 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
 
       <!-- STUDENT SUB-VIEW 2: ACTIVE EXAM ROOM -->
       <section id="s-view-taking" class="hidden space-y-5 animate-fade">
+        <!-- Anti-Cheat Proctor Banner -->
+        <div id="take-anticheat-bar" class="hidden px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between gap-2">
+          <span id="take-anticheat-text">⚠️ Cảnh báo giám sát: Bạn đã rời khỏi màn hình phòng thi 0 lần.</span>
+          <span class="text-[11px] font-semibold text-rose-600 shrink-0">Hệ thống ghi nhận gửi Giáo viên</span>
+        </div>
+
         <!-- Exam Sticky Status Bar -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div class="min-w-0">
@@ -1037,6 +1071,15 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
               Nộp bài
             </button>
           </div>
+        </div>
+
+        <!-- IELTS Per-Section Timer & Tab Bar (Chỉ hiện khi thi đề IELTS) -->
+        <div id="take-ielts-section-bar" class="hidden bg-white rounded-2xl border border-violet-200 p-3 shadow-sm">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <span class="text-xs font-bold text-violet-900 uppercase tracking-wider">⏱️ Thời gian riêng từng kỹ năng IELTS (chọn phần để làm bài):</span>
+            <span class="text-[11px] text-slate-500">Đồng hồ phần đang chọn sẽ đếm ngược tự động</span>
+          </div>
+          <div id="take-ielts-section-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <!-- Exam Body Grid -->
@@ -1074,6 +1117,10 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
               <i data-lucide="mail" class="w-4 h-4"></i>
               Gửi chứng nhận PDF
             </button>
+            <button id="btn-open-flashcards" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              Flashcard ôn câu sai
+            </button>
             <button id="btn-export-offline-sub" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition" title="Lưu file bài nộp để gửi giáo viên khi mất mạng lâu">
               <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
               Lưu bài Offline (.json)
@@ -1103,6 +1150,7 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
               </div>
             </div>
             <div id="res-ai-feedback" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 leading-relaxed space-y-2"></div>
+            <div id="res-teacher-note-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950"></div>
             <div id="res-skill-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
         </div>
@@ -1261,6 +1309,10 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="admin-pull-sheet-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Làm mới từ Sheet
+          </button>
           <button id="admin-open-teacher-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">
             <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
             Vào Cổng Giáo viên
@@ -1297,6 +1349,26 @@ A. 3:00 PM  *B. 3:30 PM  C. 4:00 PM  D. 4:30 PM" class="w-full p-3.5 rounded-xl 
           <div class="text-xs font-semibold text-slate-500 uppercase">Tổng lượt học sinh thi</div>
           <div id="admin-kpi-subs" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
         </div>
+      </div>
+
+      <!-- Shared Gemini API Key Manager (Synced via Google Sheets for Admin & Approved Teachers) -->
+      <div class="bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-5 rounded-2xl border-2 border-indigo-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+              Khóa API Gemini dùng chung (Tự động mở cho Admin &amp; Giáo viên đã duyệt)
+            </h3>
+            <p class="text-xs text-slate-600 mt-0.5">Admin nhập 1 lần và lưu lên Google Sheets — mọi giáo viên sau khi được duyệt đăng nhập trên bất kỳ máy nào cũng tự động có sẵn API Gemini để soạn đề (không lộ lên GitHub).</p>
+          </div>
+          <span id="admin-apikey-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Chưa lưu khóa chung</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="admin-shared-apikey" type="password" placeholder="Dán Gemini API Key của Admin (AQ.Ab8... hoặc AIzaSy...)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-xs font-mono outline-none focus:border-indigo-500" />
+          <button id="btn-admin-save-apikey" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">Lưu &amp; Cấp cho GV đã duyệt</button>
+          <button id="btn-admin-test-apikey" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">Test API</button>
+        </div>
+        <div id="admin-apikey-status" class="hidden text-xs text-indigo-900 bg-indigo-50 px-3 py-2 rounded-xl border border-indigo-100"></div>
       </div>
 
       <!-- Pending Requests Box -->
@@ -1397,7 +1469,13 @@ function doGet(e) {
   var exams = readJsonColumn(ensureSheet(ss, 'DeThi', ['ID', 'PIN', 'TenDe', 'TrangThai', 'CapNhat', 'JSON']), 6);
   var submissions = readJsonColumn(ensureSheet(ss, 'BangDiem', ['ThoiGian', 'HoTen', 'Lop', 'TenDe', 'MaDe', 'Diem', 'SoCauDung', 'TongCau', 'XepLoai', 'ChungNhan', 'Email', 'JSON']), 12);
   var teachers = readJsonColumn(ensureSheet(ss, 'GiaoVien', ['ID', 'TaiKhoan', 'HoTen', 'Truong', 'TrangThai', 'NgayDK', 'JSON']), 7);
-  return jsonResponse({ ok: true, exams: exams, submissions: submissions, teachers: teachers });
+  var cfgSh = ensureSheet(ss, 'CauHinh', ['Key', 'Value', 'CapNhat']);
+  var config = {};
+  if (cfgSh.getLastRow() >= 2) {
+    var cfgVals = cfgSh.getRange(2, 1, cfgSh.getLastRow() - 1, 2).getValues();
+    for (var c = 0; c < cfgVals.length; c++) { if (cfgVals[c][0]) config[cfgVals[c][0]] = cfgVals[c][1]; }
+  }
+  return jsonResponse({ ok: true, exams: exams, submissions: submissions, teachers: teachers, config: config });
 }
 
 function doPost(e) {
@@ -1420,6 +1498,15 @@ function doPost(e) {
         shE.appendRow([ex.id, ex.pin, ex.title, ex.isOpen ? 'Dang mo' : 'Da ket thuc', new Date().toISOString(), JSON.stringify(ex)]);
       });
       return jsonResponse({ ok: true, count: body.exams.length });
+    }
+
+    if (action === 'sync_config' && body.config) {
+      var cfgSh2 = ensureSheet(ss, 'CauHinh', ['Key', 'Value', 'CapNhat']);
+      if (cfgSh2.getLastRow() > 1) cfgSh2.getRange(2, 1, cfgSh2.getLastRow() - 1, 3).clearContent();
+      Object.keys(body.config).forEach(function(k) {
+        cfgSh2.appendRow([k, body.config[k], new Date().toISOString()]);
+      });
+      return jsonResponse({ ok: true, saved: 'config' });
     }
 
     if (action === 'sync_teachers' && Array.isArray(body.teachers)) {
@@ -1475,7 +1562,7 @@ function jsonResponse(obj) {
 }`;
 
       function getSheetsUrl() {
-        return (state.settings && state.settings.sheetsWebAppUrl || '').trim();
+        return ((state.settings && state.settings.sheetsWebAppUrl) || DEFAULT_SETTINGS.sheetsWebAppUrl || '').trim();
       }
 
       function updateSheetsStatusUI(msg, connected = null) {
@@ -1628,6 +1715,10 @@ function jsonResponse(obj) {
           if (Array.isArray(data.exams) && data.exams.length) state.exams = data.exams;
           if (Array.isArray(data.submissions) && data.submissions.length) state.submissions = data.submissions.slice().reverse();
           if (Array.isArray(data.teachers) && data.teachers.length) state.teacherAccounts = data.teachers;
+          if (data.config && data.config.sharedGeminiApiKey) {
+            state.settings.sharedGeminiApiKey = String(data.config.sharedGeminiApiKey).trim();
+            applyActiveGeminiKeyToUI();
+          }
           saveState();
           updateSheetsStatusUI(`✓ Đã tải ${state.exams.length} đề thi, ${state.submissions.length} bài nộp & ${state.teacherAccounts.length} tài khoản GV từ Google Sheets lúc ${new Date().toLocaleTimeString('vi-VN')}.`, true);
           if (!silent) showToast('Đã cập nhật dữ liệu mới nhất từ Google Sheets!', 'success');
@@ -1664,7 +1755,9 @@ function jsonResponse(obj) {
         certTitle: 'CERTIFICATE OF ACHIEVEMENT',
         aiTone: 'encouraging',
         preferredVoice: '',
-        sheetsWebAppUrl: ''
+        sheetsWebAppUrl: 'https://script.google.com/macros/s/AKfycby6DVsefzVjm4vYlhg4YRHpPtsOZczvUccfwHKHpER0rweTRqyo_fNGjMs-v_PRuPxB/exec',
+        sharedGeminiApiKey: '',
+        showLeaderboard: true
       };
 
       const DEFAULT_EXAMS = [
@@ -1897,7 +1990,8 @@ function jsonResponse(obj) {
           examType: 'ielts',
           title: 'IELTS Academic Mini Practice Test — 4 Skills (Band 0.0 – 9.0)',
           grade: 'IELTS Academic (Band 5.5 – 8.5)',
-          duration: 30,
+          duration: 55,
+          ieltsPartTimes: { 'IELTS Listening': 10, 'IELTS Reading': 15, 'IELTS Writing': 20, 'IELTS Speaking': 10 },
           passScore: 6.0,
           isOpen: true,
           createdAt: '2026-12-01',
@@ -2315,16 +2409,34 @@ function jsonResponse(obj) {
         };
       }
 
-      function evaluateIeltsSpeakingAI(text) {
+      function evaluateIeltsSpeakingAI(text, durationSec = 0, hasAudio = false) {
         const clean = (text || '').trim();
         const words = countWords(clean);
+        const wpm = (durationSec > 3 && words > 3) ? Math.round((words / durationSec) * 60) : 0;
+        if (words < 8 && hasAudio && durationSec >= 5) {
+          const estBand = roundIeltsBand(5.5 + Math.min(1.5, durationSec / 25));
+          return {
+            band: estBand,
+            words,
+            criteria: { FC: estBand, LR: estBand, GRA: estBand, PR: estBand },
+            rubricDetails: {
+              FC: `Đã ghi âm bài nói dài ${durationSec} giây. Bấm "✨ AI Gemini Nghe & Chấm bản ghi âm" để Gemini phân tích trực tiếp độ trôi chảy, ngữ điệu và tốc độ nói.`,
+              LR: `Ước lượng sơ bộ Band ${estBand.toFixed(1)} theo thời lượng nói. Bấm nút AI Gemini phía trên để chấm chi tiết từ vựng từ file ghi âm.`,
+              GRA: `Đã lưu bản ghi âm hoàn chỉnh — giáo viên và AI Gemini có thể nghe lại và chỉ rõ lỗi ngữ pháp từng câu.`,
+              PR: `Bấm "✨ AI Gemini Nghe & Chấm bản ghi âm" để AI nghe trực tiếp giọng đọc, chấm phát âm âm cuối (/s/, /t/, /d/), trọng âm và nối âm chuẩn IPA.`,
+              errors: [],
+              upgrades: []
+            },
+            feedback: `AI ghi nhận bản thu âm dài ${durationSec} giây — Band ước tính ${estBand.toFixed(1)}. Bấm "✨ AI Gemini Nghe & Chấm bản ghi âm" để AI phân tích trực tiếp giọng đọc!`
+          };
+        }
         if (words < 8) {
           return {
             band: 0,
             words,
             criteria: { FC: 0, LR: 0, GRA: 0, PR: 0 },
             rubricDetails: null,
-            feedback: 'Chưa ghi nhận câu trả lời Speaking đủ dài (cần tối thiểu 30–60 từ). Hãy bấm Thu âm Micro hoặc gõ câu trả lời tiếng Anh đầy đủ theo cấu trúc AREA (Answer – Reason – Example – Alternative).'
+            feedback: 'Chưa ghi nhận bài nói đủ dài (cần ghi âm tối thiểu 10 giây hoặc 30–60 từ). Hãy bấm "Bắt đầu ghi âm bài nói" và trả lời theo khung AREA (Answer – Reason – Example – Alternative).'
           };
         }
 
@@ -2344,7 +2456,7 @@ function jsonResponse(obj) {
         const band = roundIeltsBand((fc + lr + gra + pr) / 4);
 
         const rubricDetails = {
-          FC: `Đạt ${fc.toFixed(1)} (${words} từ). ${usedDiscourse.length ? `Đã dùng cụm chuyển ý tự nhiên (${usedDiscourse.slice(0, 4).join(', ')}).` : 'Nên thêm cụm mở đầu tự nhiên như "To be honest...", "What strikes me most is..." để tăng độ trôi chảy.'}`,
+          FC: `Đạt ${fc.toFixed(1)} (${words} từ${durationSec ? `, ${durationSec}s` : ''}${wpm ? ` — tốc độ ~${wpm} từ/phút` : ''}). ${usedDiscourse.length ? `Đã dùng cụm chuyển ý tự nhiên (${usedDiscourse.slice(0, 4).join(', ')}).` : 'Nên thêm cụm mở đầu tự nhiên như "To be honest...", "What strikes me most is..." để tăng độ trôi chảy.'}`,
           LR: `Đạt ${lr.toFixed(1)}. Gợi ý thêm Idioms / Collocations Band 7.5+: "user-friendly interface", "immerse myself in", "broaden my horizons", "a real game-changer".`,
           GRA: `Đạt ${gra.toFixed(1)} (dùng ${usedComplex.length} liên từ câu phức). ${errors.length ? `Cần khắc phục ${errors.length} lỗi ngữ pháp ghi chú bên dưới.` : 'Cấu trúc câu ổn định; hãy kết hợp thêm 1 thì quá khứ hoàn thành hoặc câu điều kiện loại 2 để nâng Band.'}`,
           PR: `Đạt ${pr.toFixed(1)}. Lưu ý phát âm rõ âm cuối /s/, /z/, /t/, /d/, nhấn trọng âm từ học thuật (VD: pronunciation /prəˌnʌnsiˈeɪʃn/, effectively /ɪˈfektɪvli/) và nối âm (linking sounds) tự nhiên.`,
@@ -3188,10 +3300,13 @@ ${actionSteps.join('\n')}`
         if (role === 'admin') {
           $('view-admin').classList.remove('hidden');
           renderAdminPortal();
-          showToast('Đăng nhập Cổng Quản trị (Admin) thành công!', 'success');
+          pullFromSheets(true).then(() => renderAdminPortal());
+          showToast('Đăng nhập Cổng Admin thành công! Đang đồng bộ danh sách chờ duyệt mới nhất...', 'success');
         } else if (role === 'teacher') {
           $('view-teacher').classList.remove('hidden');
           $('t-greeting-name').textContent = state.user.fullName;
+          applyActiveGeminiKeyToUI();
+          pullFromSheets(true).then(() => applyActiveGeminiKeyToUI());
           switchTeacherTab('dashboard');
           showToast(`Chào mừng ${state.user.fullName} đến Cổng Giáo Viên!`, 'success');
         } else {
@@ -3225,7 +3340,7 @@ ${actionSteps.join('\n')}`
       $('admin-logout-btn').addEventListener('click', logout);
       $('admin-open-teacher-btn').addEventListener('click', () => loginAs('teacher', ADMIN_CREDENTIALS.email, 'Admin (Trần Đại Toàn)', ''));
 
-      $('login-form').addEventListener('submit', (e) => {
+      $('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const u = $('login-username').value.trim();
         const p = $('login-password').value.trim();
@@ -3242,7 +3357,12 @@ ${actionSteps.join('\n')}`
         }
 
         if (state.loginRole === 'teacher') {
-          const found = state.teacherAccounts.find((t) => t.username.toLowerCase() === u.toLowerCase());
+          let found = state.teacherAccounts.find((t) => t.username.toLowerCase() === u.toLowerCase());
+          // Nếu chưa thấy tài khoản hoặc đang ở trạng thái pending cục bộ -> tự động kéo trạng thái duyệt mới nhất từ Google Sheets
+          if (!found || found.status !== 'approved') {
+            await pullFromSheets(true);
+            found = state.teacherAccounts.find((t) => t.username.toLowerCase() === u.toLowerCase());
+          }
           if (!found) {
             showToast('Không tìm thấy tài khoản giáo viên này. Vui lòng đăng ký tài khoản mới!', 'error');
             return;
@@ -3269,7 +3389,7 @@ ${actionSteps.join('\n')}`
         }
       });
 
-      $('teacher-register-form').addEventListener('submit', (e) => {
+      $('teacher-register-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fullName = $('reg-fullname').value.trim();
         const school = $('reg-school').value.trim();
@@ -3285,6 +3405,11 @@ ${actionSteps.join('\n')}`
           showToast('Mật khẩu xác nhận không khớp!', 'error');
           return;
         }
+
+        showToast('Đang gửi yêu cầu đăng ký tới hệ thống Admin...', 'info');
+        // Kéo danh sách giáo viên mới nhất từ Google Sheets trước khi thêm để tránh ghi đè mất người khác
+        await pullFromSheets(true);
+
         if (email === ADMIN_CREDENTIALS.email.toLowerCase() || state.teacherAccounts.some((t) => t.username.toLowerCase() === email)) {
           showToast('Email / tài khoản này đã tồn tại trong hệ thống.', 'warning');
           return;
@@ -3301,16 +3426,16 @@ ${actionSteps.join('\n')}`
         };
         state.teacherAccounts.unshift(newTeacher);
         saveState();
-        postToSheets({ action: 'sync_teachers', teachers: state.teacherAccounts }, true);
+        const synced = await postToSheets({ action: 'sync_teachers', teachers: state.teacherAccounts }, true);
         $('teacher-register-form').reset();
         showRegisterMode(false);
         openModal('Đăng ký thành công — Chờ Admin duyệt', `
           <div class="space-y-2">
-            <p>Yêu cầu đăng ký tài khoản Giáo viên cho <strong>${escapeHtml(fullName)}</strong> (<span class="font-mono">${escapeHtml(email)}</span>) đã được gửi tới Quản trị viên.</p>
+            <p>Yêu cầu đăng ký tài khoản Giáo viên cho <strong>${escapeHtml(fullName)}</strong> (<span class="font-mono">${escapeHtml(email)}</span>) đã được gửi tới Quản trị viên${synced ? ' (đã đồng bộ lên Google Sheets)' : ''}.</p>
             <p class="text-xs text-slate-600">Sau khi Admin (<strong>${ADMIN_CREDENTIALS.email}</strong>) bấm <strong>Duyệt</strong>, bạn có thể đăng nhập ngay bằng email và mật khẩu vừa tạo.</p>
           </div>
         `);
-        showToast('Đã gửi yêu cầu đăng ký giáo viên chờ Admin duyệt!', 'success');
+        showToast(synced ? 'Đã gửi yêu cầu đăng ký lên hệ thống Admin thành công!' : 'Đã lưu yêu cầu đăng ký chờ Admin duyệt!', 'success');
       });
 
       // ---------- ADMIN PORTAL LOGIC ----------
@@ -3371,19 +3496,54 @@ ${actionSteps.join('\n')}`
         }));
         document.querySelectorAll('.adm-reject-btn').forEach((b) => b.addEventListener('click', () => {
           const acc = state.teacherAccounts.find((x) => x.id === b.dataset.admReject);
-          if (acc) { acc.status = 'rejected'; saveState(); renderAdminPortal(); showToast(`Đã từ chối / khóa tài khoản ${acc.fullName}.`, 'warning'); }
+          if (acc) { acc.status = 'rejected'; saveState(); postToSheets({ action: 'sync_teachers', teachers: state.teacherAccounts }, true); renderAdminPortal(); showToast(`Đã từ chối / khóa tài khoản ${acc.fullName}.`, 'warning'); }
         }));
         document.querySelectorAll('.adm-del-btn').forEach((b) => b.addEventListener('click', () => {
           const id = b.dataset.admDel;
           state.teacherAccounts = state.teacherAccounts.filter((x) => x.id !== id);
           saveState();
+          postToSheets({ action: 'sync_teachers', teachers: state.teacherAccounts }, true);
           renderAdminPortal();
           showToast('Đã xóa tài khoản giáo viên.', 'info');
         }));
+        applyActiveGeminiKeyToUI();
         if (window.lucide) lucide.createIcons();
       }
 
       $('admin-status-filter').addEventListener('change', renderAdminPortal);
+      $('admin-pull-sheet-btn').addEventListener('click', () => pullFromSheets(false));
+
+      $('btn-admin-save-apikey').addEventListener('click', async () => {
+        const k = $('admin-shared-apikey').value.trim();
+        state.settings.sharedGeminiApiKey = k;
+        saveLocalGeminiKey(k);
+        saveState();
+        applyActiveGeminiKeyToUI();
+        const st = $('admin-apikey-status');
+        if (st) { st.classList.remove('hidden'); st.textContent = 'Đang lưu Khóa API dùng chung lên Google Sheets...'; }
+        const ok = await postToSheets({ action: 'sync_config', config: { sharedGeminiApiKey: k } }, true);
+        if (st) {
+          st.textContent = ok
+            ? '✓ Đã lưu Khóa API lên Google Sheets! Mọi Admin và Giáo viên đã được duyệt sẽ tự động có sẵn API Gemini khi đăng nhập.'
+            : '✓ Đã lưu Khóa API trên máy này. (Để tự đồng bộ sang máy GV khác, hãy cập nhật file Code.gs mới vào Apps Script rồi triển khai phiên bản mới).';
+        }
+        showToast(ok ? 'Đã lưu & cấp khóa API cho toàn bộ GV đã duyệt!' : 'Đã lưu khóa API cục bộ trên máy này!', 'success');
+      });
+
+      $('btn-admin-test-apikey').addEventListener('click', async () => {
+        const k = $('admin-shared-apikey').value.trim() || loadLocalGeminiKey();
+        if (!k) { showToast('Vui lòng dán Gemini API Key trước khi kiểm tra!', 'warning'); return; }
+        const st = $('admin-apikey-status');
+        if (st) { st.classList.remove('hidden'); st.textContent = 'Đang kiểm tra kết nối trực tiếp với Google Gemini API...'; }
+        const res = await callGeminiJsonArray(k, 'Return ONLY this exact JSON array: [{"ok":true}]');
+        if (res.ok) {
+          if (st) st.textContent = `✓ Kết nối Gemini API THÀNH CÔNG với model [${res.model}]!`;
+          showToast(`Kết nối Gemini thành công (${res.model})!`, 'success');
+        } else {
+          if (st) st.textContent = `✕ Kiểm tra thất bại: ${res.error}`;
+          showToast(`Lỗi API Key: ${res.error}`, 'error');
+        }
+      });
 
       $('t-logout-btn').addEventListener('click', logout);
       $('s-logout-btn').addEventListener('click', logout);
@@ -3799,8 +3959,46 @@ ${actionSteps.join('\n')}`
       // ---------- GEMINI API HELPER (LOCAL KEY STORAGE + 2.5-FLASH / 2.0-FLASH) ----------
       const LOCAL_GEMINI_KEY_STORAGE = 'engexam_local_gemini_api_key_v1';
 
+      function isAuthorizedForSharedKey() {
+        if (!state.user) return false;
+        if (state.user.role === 'admin') return true;
+        if (state.user.role === 'teacher') {
+          if (state.user.username === ADMIN_CREDENTIALS.email) return true;
+          const acc = state.teacherAccounts.find((t) => t.username.toLowerCase() === state.user.username.toLowerCase());
+          return Boolean(acc && acc.status === 'approved');
+        }
+        return false;
+      }
+
       function loadLocalGeminiKey() {
-        try { return localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || ''; } catch (e) { return ''; }
+        let localK = '';
+        try { localK = localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || ''; } catch (e) {}
+        if (localK) return localK;
+        if (isAuthorizedForSharedKey() && state.settings && state.settings.sharedGeminiApiKey) {
+          return state.settings.sharedGeminiApiKey;
+        }
+        return '';
+      }
+
+      function applyActiveGeminiKeyToUI() {
+        const sharedK = (state.settings && state.settings.sharedGeminiApiKey) || '';
+        const effectiveK = loadLocalGeminiKey();
+        if ($('ai-gemini-apikey') && isAuthorizedForSharedKey() && effectiveK) {
+          $('ai-gemini-apikey').value = effectiveK;
+        }
+        if ($('admin-shared-apikey') && state.user && state.user.role === 'admin') {
+          $('admin-shared-apikey').value = sharedK || effectiveK;
+        }
+        const badge = $('admin-apikey-badge');
+        if (badge) {
+          if (sharedK) {
+            badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold';
+            badge.textContent = '● Đã bật khóa dùng chung';
+          } else {
+            badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold';
+            badge.textContent = 'Chưa lưu khóa chung';
+          }
+        }
       }
       function saveLocalGeminiKey(k) {
         try {
@@ -4276,8 +4474,20 @@ ${actionSteps.join('\n')}`
         if (badge) badge.textContent = `${tot} câu`;
       }
 
+      function syncIeltsTotalDurationUI() {
+        if (aiGeneratorMode !== 'ielts') return;
+        const tL = (parseInt($('ai-ielts-cnt-lis')?.value, 10) || 0) > 0 ? (parseInt($('ai-ielts-time-lis')?.value, 10) || 10) : 0;
+        const tR = (parseInt($('ai-ielts-cnt-rea')?.value, 10) || 0) > 0 ? (parseInt($('ai-ielts-time-rea')?.value, 10) || 15) : 0;
+        const tW = (parseInt($('ai-ielts-cnt-wri')?.value, 10) || 0) > 0 ? (parseInt($('ai-ielts-time-wri')?.value, 10) || 20) : 0;
+        const tS = (parseInt($('ai-ielts-cnt-spk')?.value, 10) || 0) > 0 ? (parseInt($('ai-ielts-time-spk')?.value, 10) || 10) : 0;
+        if ($('cfg-duration')) $('cfg-duration').value = Math.max(1, tL + tR + tW + tS);
+      }
+
       document.querySelectorAll('.ai-part-cnt, .ai-ielts-cnt').forEach((inp) => {
-        inp.addEventListener('input', updateAiTotalCountBadge);
+        inp.addEventListener('input', () => { updateAiTotalCountBadge(); syncIeltsTotalDurationUI(); });
+      });
+      document.querySelectorAll('.ai-ielts-time').forEach((inp) => {
+        inp.addEventListener('input', syncIeltsTotalDurationUI);
       });
 
       // ---------- TOPIC-AWARE MULTI-DOMAIN & DYNAMIC EXAM BUILDER ----------
@@ -4640,11 +4850,11 @@ ${actionSteps.join('\n')}`
         const apiKey = $('ai-gemini-apikey').value.trim();
         const isIelts = aiGeneratorMode === 'ielts' || levelVal === 'ielts';
 
-        const cL = isIelts ? Math.max(0, Math.min(10, Number($('ai-ielts-cnt-lis').value) || 0)) : Math.max(0, Math.min(10, Number($('ai-cnt-listening').value) || 0));
-        const cR = isIelts ? Math.max(0, Math.min(10, Number($('ai-ielts-cnt-rea').value) || 0)) : Math.max(0, Math.min(10, Number($('ai-cnt-reading').value) || 0));
-        const cA = isIelts ? 0 : Math.max(0, Math.min(10, Number($('ai-cnt-arrangement').value) || 0));
-        const cW = isIelts ? Math.max(0, Math.min(3, Number($('ai-ielts-cnt-wri').value) || 0)) : Math.max(0, Math.min(5, Number($('ai-cnt-writing').value) || 0));
-        const cS = isIelts ? Math.max(0, Math.min(4, Number($('ai-ielts-cnt-spk').value) || 0)) : 0;
+        const cL = isIelts ? Math.max(0, parseInt($('ai-ielts-cnt-lis').value, 10) || 0) : Math.max(0, parseInt($('ai-cnt-listening').value, 10) || 0);
+        const cR = isIelts ? Math.max(0, parseInt($('ai-ielts-cnt-rea').value, 10) || 0) : Math.max(0, parseInt($('ai-cnt-reading').value, 10) || 0);
+        const cA = isIelts ? 0 : Math.max(0, parseInt($('ai-cnt-arrangement').value, 10) || 0);
+        const cW = isIelts ? Math.max(0, parseInt($('ai-ielts-cnt-wri').value, 10) || 0) : Math.max(0, parseInt($('ai-cnt-writing').value, 10) || 0);
+        const cS = isIelts ? Math.max(0, parseInt($('ai-ielts-cnt-spk').value, 10) || 0) : 0;
         const totalReq = cL + cR + cA + cW + cS;
 
         if (totalReq === 0) {
@@ -4800,7 +5010,11 @@ Each JSON object must have keys: "skill", "qType" ("mcq" or "writing"), "minWord
           ? `[AI Gemini IELTS] ${topic} (${cL}L • ${cR}R • ${cW}W • ${cS}S)`
           : `[AI Gemini] ${topic} (${cL} Nghe • ${cR} Đọc • ${cA} Sắp xếp • ${cW} Viết)`;
         $('cfg-grade').value = isIelts ? 'IELTS Academic (Band 9.0)' : levelLabels[levelVal];
-        $('cfg-duration').value = isIelts ? Math.max(20, cL * 2 + cR * 3 + cW * 15 + cS * 5) : Math.max(15, cL * 2 + cR * 2 + cA * 2 + cW * 10);
+        const ieltsTotalMin = (cL > 0 ? (parseInt($('ai-ielts-time-lis')?.value, 10) || 10) : 0)
+          + (cR > 0 ? (parseInt($('ai-ielts-time-rea')?.value, 10) || 15) : 0)
+          + (cW > 0 ? (parseInt($('ai-ielts-time-wri')?.value, 10) || 20) : 0)
+          + (cS > 0 ? (parseInt($('ai-ielts-time-spk')?.value, 10) || 10) : 0);
+        $('cfg-duration').value = isIelts ? Math.max(5, ieltsTotalMin) : Math.max(15, cL * 2 + cR * 2 + cA * 2 + cW * 10);
         $('cfg-pass-score').value = isIelts ? 6.0 : 6.5;
         $('cfg-pin').value = (isIelts ? 'IELTS-' : 'GEM-') + Math.floor(100 + Math.random() * 899);
 
@@ -5101,6 +5315,10 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         renderDraftQuestions();
       });
 
+      function isListeningSkill(skill) {
+        return /listen/i.test(String(skill || ''));
+      }
+
       function renderDraftQuestions() {
         $('draft-q-count').textContent = state.draftQuestions.length;
         const list = $('draft-questions-list');
@@ -5139,8 +5357,8 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               `).join('')}
             </div>
             `}
-            <!-- Listening / Audio Config Block -->
-            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2">
+            <!-- Listening / Audio Config Block (Chỉ hiện ở phần Nghe / Listening) -->
+            ${isListeningSkill(q.skill) ? `<div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <span class="text-[11px] font-bold text-sky-900 flex items-center gap-1">🎧 Phần Nghe (AI đọc chuẩn IPA hoặc đính kèm file âm thanh)</span>
                 <div class="flex items-center gap-1.5">
@@ -5161,7 +5379,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                 ${q.audioDataUrl ? '<button type="button" class="dq-clear-audio text-[11px] font-semibold text-rose-600 hover:underline">Gỡ file</button>' : ''}
               </div>
               ${q.audioDataUrl ? `<audio controls src="${q.audioDataUrl}" class="w-full h-8 mt-1"></audio>` : ''}
-            </div>
+            </div>` : ''}
             <input type="text" class="dq-exp w-full px-3 py-1.5 rounded-lg border border-indigo-100 bg-indigo-50/40 text-xs text-indigo-900" placeholder="Giải thích / Ghi chú cho AI..." value="${escapeHtml(q.explanation)}" />
           </div>
         `).join('');
@@ -5169,7 +5387,10 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         // Bind live edits
         list.querySelectorAll('[data-dq-idx]').forEach((card) => {
           const idx = Number(card.dataset.dqIdx);
-          card.querySelector('.dq-skill').addEventListener('change', (e) => { state.draftQuestions[idx].skill = e.target.value; });
+          card.querySelector('.dq-skill').addEventListener('change', (e) => {
+            state.draftQuestions[idx].skill = e.target.value;
+            renderDraftQuestions();
+          });
           card.querySelector('.dq-text').addEventListener('input', (e) => { state.draftQuestions[idx].text = e.target.value; });
           card.querySelector('.dq-exp').addEventListener('input', (e) => { state.draftQuestions[idx].explanation = e.target.value; });
           card.querySelectorAll('.dq-opt').forEach((inp) => {
@@ -5178,14 +5399,14 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           card.querySelectorAll('.dq-ans').forEach((rad) => {
             rad.addEventListener('change', (e) => { state.draftQuestions[idx].answerIndex = Number(e.target.value); });
           });
-          card.querySelector('.dq-script').addEventListener('input', (e) => { state.draftQuestions[idx].audioScript = e.target.value; });
-          card.querySelector('.dq-ipa').addEventListener('input', (e) => { state.draftQuestions[idx].ipaText = e.target.value; });
-          card.querySelector('.dq-accent').addEventListener('change', (e) => { state.draftQuestions[idx].audioAccent = e.target.value; });
-          card.querySelector('.dq-test-tts').addEventListener('click', () => {
+          if (card.querySelector('.dq-script')) card.querySelector('.dq-script').addEventListener('input', (e) => { state.draftQuestions[idx].audioScript = e.target.value; });
+          if (card.querySelector('.dq-ipa')) card.querySelector('.dq-ipa').addEventListener('input', (e) => { state.draftQuestions[idx].ipaText = e.target.value; });
+          if (card.querySelector('.dq-accent')) card.querySelector('.dq-accent').addEventListener('change', (e) => { state.draftQuestions[idx].audioAccent = e.target.value; });
+          if (card.querySelector('.dq-test-tts')) card.querySelector('.dq-test-tts').addEventListener('click', () => {
             const qItem = state.draftQuestions[idx];
-            speakAIText(qItem.audioScript || qItem.text, qItem.audioAccent || 'en-GB', 0.95);
+            speakAIText(qItem.audioScript || qItem.text, qItem.audioAccent || 'female-gb', 0.95);
           });
-          card.querySelector('.dq-audio-file').addEventListener('change', (e) => {
+          if (card.querySelector('.dq-audio-file')) card.querySelector('.dq-audio-file').addEventListener('change', (e) => {
             const f = e.target.files[0];
             if (!f) return;
             if (f.size > 4 * 1024 * 1024) {
@@ -5238,6 +5459,12 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           title: $('cfg-title').value.trim() || 'Đề kiểm tra Tiếng Anh mới',
           grade: $('cfg-grade').value.trim() || 'Tiếng Anh THPT',
           duration: Math.max(1, Number($('cfg-duration').value) || 15),
+          ieltsPartTimes: ($('cfg-exam-type')?.value === 'ielts') ? {
+            'IELTS Listening': Math.max(1, parseInt($('ai-ielts-time-lis')?.value, 10) || 10),
+            'IELTS Reading': Math.max(1, parseInt($('ai-ielts-time-rea')?.value, 10) || 15),
+            'IELTS Writing': Math.max(1, parseInt($('ai-ielts-time-wri')?.value, 10) || 20),
+            'IELTS Speaking': Math.max(1, parseInt($('ai-ielts-time-spk')?.value, 10) || 10)
+          } : null,
           passScore: Math.min(10, Math.max(1, Number($('cfg-pass-score').value) || 6.5)),
           ownerUsername: state.user ? state.user.username : 'gv.tienganh',
           isOpen: $('cfg-open-now') ? $('cfg-open-now').checked : true,
@@ -5445,6 +5672,35 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         switchTeacherTab('exams');
       });
 
+      // ---------- INSTANT QR ROOM CODE MODAL ----------
+      function showRoomQrModal(exam) {
+        const baseUrl = (location.protocol === 'http:' || location.protocol === 'https:')
+          ? `${location.origin}${location.pathname}`
+          : 'https://snoopydaitoan-ux.github.io/engexam-ai-studio/';
+        const joinUrl = `${baseUrl}?pin=${encodeURIComponent(exam.pin)}`;
+        openModal(`Mã QR vào phòng thi — ${exam.pin}`, `
+          <div class="text-center space-y-4">
+            <p class="text-xs text-slate-600">Chiếu mã QR này lên màn hình lớp để học sinh quét vào thẳng phòng thi <strong>${escapeHtml(exam.title)}</strong>:</p>
+            <div id="modal-qr-canvas" class="inline-flex p-4 rounded-2xl bg-white border-2 border-indigo-200 shadow-sm"></div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+              <div class="text-[11px] text-indigo-700 font-semibold">Mã phòng (PIN):</div>
+              <div class="text-2xl font-mono font-extrabold text-indigo-900 tracking-widest">${escapeHtml(exam.pin)}</div>
+              <div class="text-[11px] text-slate-500 mt-1 break-all">${escapeHtml(joinUrl)}</div>
+            </div>
+          </div>
+        `, [
+          { label: 'Đóng', variant: 'secondary', onClick: closeModal },
+          { label: 'Sao chép Link vào phòng', variant: 'primary', onClick: () => copyToClipboard(joinUrl) }
+        ]);
+        setTimeout(() => {
+          const box = $('modal-qr-canvas');
+          if (box && window.QRCode) {
+            box.innerHTML = '';
+            new QRCode(box, { text: joinUrl, width: 200, height: 200, colorDark: '#1e1b4b', colorLight: '#ffffff' });
+          }
+        }, 60);
+      }
+
       // ---------- TEACHER EXAM BANK ----------
       function renderTeacherExamBank() {
         const grid = $('t-exams-grid');
@@ -5473,6 +5729,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5">
                   <button data-ex-copy="${escapeHtml(ex.pin)}" type="button" class="ex-copy-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">Copy mã gửi HS</button>
+                  <button data-ex-qr="${ex.id}" type="button" class="ex-qr-btn px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition">📱 Mã QR</button>
                   <button data-ex-prev="${ex.id}" type="button" class="ex-prev-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Xem mã trộn</button>
                   <button data-ex-word="${ex.id}" type="button" class="ex-word-btn px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition">Xuất Word</button>
                 </div>
@@ -5486,6 +5743,10 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         }).join('');
 
         grid.querySelectorAll('.ex-copy-btn').forEach((b) => b.addEventListener('click', () => copyToClipboard(b.dataset.exCopy)));
+        grid.querySelectorAll('.ex-qr-btn').forEach((b) => b.addEventListener('click', () => {
+          const ex = state.exams.find((x) => x.id === b.dataset.exQr);
+          if (ex) showRoomQrModal(ex);
+        }));
         grid.querySelectorAll('.ex-prev-btn').forEach((b) => b.addEventListener('click', () => {
           const ex = state.exams.find((x) => x.id === b.dataset.exPrev);
           if (ex) showShufflePreviewModal(ex);
@@ -5606,8 +5867,14 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                 <div class="text-[11px] text-indigo-600 font-mono font-bold">Mã đề ${escapeHtml(s.variantCode)}</div>
               </td>
               <td class="px-4 py-3">
-                <span class="font-extrabold text-slate-900">${s.score.toFixed(1)}</span>
-                <span class="text-xs text-slate-500 ml-1">(${s.correctCount}/${s.totalQuestions})</span>
+                <div>
+                  <span class="font-extrabold text-slate-900">${s.score.toFixed(1)}</span>
+                  <span class="text-xs text-slate-500 ml-1">(${s.correctCount}/${s.totalQuestions})</span>
+                </div>
+                ${(s.tabSwitchCount && s.tabSwitchCount > 0)
+                  ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">⚠️ Rời tab: ${s.tabSwitchCount} lần</span>`
+                  : `<span class="inline-block mt-0.5 text-[10px] text-emerald-600 font-medium">✓ Nghiêm túc</span>`
+                }
               </td>
               <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${rank.color}">${rank.label}</span></td>
               <td class="px-4 py-3">
@@ -5619,6 +5886,8 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               <td class="px-4 py-3 text-right">
                 <div class="flex items-center justify-end flex-wrap gap-1.5">
                   <button data-sub-detail="${s.id}" type="button" class="sub-detail-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Lịch sử bài</button>
+                  <button data-sub-grade="${s.id}" type="button" class="sub-grade-btn px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">✏️ Chấm/Phê</button>
+                  <button data-sub-zalo="${s.id}" type="button" class="sub-zalo-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold">💬 Zalo PH</button>
                   <button data-sub-ai="${s.id}" type="button" class="sub-ai-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Nhận xét AI</button>
                   <button data-sub-cert="${s.id}" type="button" class="sub-cert-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">PDF Chứng nhận</button>
                   <button data-sub-del="${s.id}" type="button" class="sub-del-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑 Xóa</button>
@@ -5694,6 +5963,73 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
             }}
           ]);
         }));
+        tbody.querySelectorAll('.sub-grade-btn').forEach((b) => b.addEventListener('click', () => {
+          const s = state.submissions.find((x) => x.id === b.dataset.subGrade);
+          if (!s) return;
+          const audioItems = (s.details || []).filter((d) => d.studentAudioDataUrl);
+          const audioHtml = audioItems.length
+            ? audioItems.map((d, i) => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1"><div class="text-[11px] font-bold text-rose-800">🎙️ Bản ghi âm Speaking #${i + 1}:</div><audio controls src="${d.studentAudioDataUrl}" class="w-full h-9"></audio></div>`).join('')
+            : '';
+          openModal(`Chấm tay & Lời phê Giáo viên — ${s.studentName}`, `
+            <div class="space-y-3">
+              <div class="text-xs text-slate-600">Bài thi: <strong>${escapeHtml(s.examTitle)}</strong> • Điểm AI hiện tại: <strong class="text-indigo-700">${s.score.toFixed(1)}</strong></div>
+              ${audioHtml}
+              <div>
+                <label for="ov-score-inp" class="block text-xs font-semibold text-slate-700 mb-1">Điều chỉnh điểm chính thức (${s.examType === 'ielts' ? 'Thang Band 0.0 – 9.0' : 'Thang điểm 0.0 – 10.0'}):</label>
+                <input id="ov-score-inp" type="number" step="0.1" min="0" max="${s.examType === 'ielts' ? '9' : '10'}" value="${s.score.toFixed(1)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label for="ov-note-inp" class="block text-xs font-semibold text-slate-700 mb-1">Lời phê riêng của Giáo viên (hiển thị cho học sinh &amp; tin nhắn phụ huynh):</label>
+                <textarea id="ov-note-inp" rows="3" placeholder="VD: Em có tiến bộ rõ rệt ở phần Reading, cần luyện thêm phát âm âm cuối /s/, /t/..." class="w-full p-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">${escapeHtml(s.teacherNote || '')}</textarea>
+              </div>
+            </div>
+          `, [
+            { label: 'Hủy', variant: 'secondary', onClick: closeModal },
+            { label: 'Lưu điểm & Lời phê', variant: 'primary', onClick: () => {
+              const newScore = Math.max(0, Math.min(s.examType === 'ielts' ? 9 : 10, parseFloat($('ov-score-inp').value) || s.score));
+              s.score = Math.round(newScore * 10) / 10;
+              s.teacherNote = $('ov-note-inp').value.trim();
+              s.passed = s.score >= (s.examType === 'ielts' ? 6.0 : 5.0);
+              saveState();
+              postToSheets({ action: 'push_all', exams: state.exams, submissions: state.submissions, teachers: state.teacherAccounts }, true);
+              closeModal();
+              renderTeacherAnalytics();
+              showToast(`Đã cập nhật điểm (${s.score.toFixed(1)}) và lời phê cho ${s.studentName}!`, 'success');
+            }}
+          ]);
+        }));
+
+        tbody.querySelectorAll('.sub-zalo-btn').forEach((b) => b.addEventListener('click', () => {
+          const s = state.submissions.find((x) => x.id === b.dataset.subZalo);
+          if (!s) return;
+          const fb = generateAIFeedback(s, 'encouraging');
+          const scoreStr = s.examType === 'ielts' ? `Band ${s.score.toFixed(1)}/9.0` : `${s.score.toFixed(1)}/10`;
+          const zaloMsg = `📌 THÔNG BÁO KẾT QUẢ KIỂM TRA TIẾNG ANH
+` +
+            `• Học sinh: ${s.studentName} (Lớp ${s.studentClass})
+` +
+            `• Bài kiểm tra: ${s.examTitle}
+` +
+            `• Kết quả: ${scoreStr} (${s.correctCount}/${s.totalQuestions} câu đúng — Mã đề ${s.variantCode})
+` +
+            `• Nghiêm túc phòng thi: ${s.tabSwitchCount ? `Rời màn hình ${s.tabSwitchCount} lần` : 'Tốt (không rời màn hình)'}
+` +
+            `• Nhận xét chuyên môn: ${fb.strengthText}
+` +
+            `${s.teacherNote ? `• Lời phê của Thầy/Cô: ${s.teacherNote}
+` : ''}` +
+            `Trân trọng gửi Quý phụ huynh theo dõi và động viên em!`;
+          openModal(`Tin nhắn nhận xét gửi Zalo Phụ huynh — ${s.studentName}`, `
+            <div class="space-y-3">
+              <p class="text-xs text-slate-500">Bạn có thể chỉnh sửa nhanh rồi bấm Sao chép để dán thẳng vào nhóm Zalo phụ huynh:</p>
+              <textarea id="zalo-msg-ta" rows="9" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs leading-relaxed outline-none">${escapeHtml(zaloMsg)}</textarea>
+            </div>
+          `, [
+            { label: 'Đóng', variant: 'secondary', onClick: closeModal },
+            { label: '📋 Sao chép gửi Zalo', variant: 'primary', onClick: () => { copyToClipboard($('zalo-msg-ta').value); closeModal(); } }
+          ]);
+        }));
+
         tbody.querySelectorAll('.sub-del-btn').forEach((b) => b.addEventListener('click', () => {
           const id = b.dataset.subDel;
           const s = state.submissions.find((x) => x.id === id);
@@ -5740,6 +6076,42 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
       });
 
       $('analytics-exam-filter').addEventListener('change', renderTeacherAnalytics);
+
+            $('btn-export-vnedu').addEventListener('click', () => {
+        const filterVal = $('analytics-exam-filter').value || 'all';
+        const list = filterVal === 'all' ? state.submissions : state.submissions.filter((s) => s.examId === filterVal);
+        const rowsHtml = list.map((s, idx) => `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${escapeHtml(s.studentName)}</td>
+            <td style="text-align:center;">${escapeHtml(s.studentClass)}</td>
+            <td>${escapeHtml(s.examTitle)}</td>
+            <td style="text-align:center;">${escapeHtml(s.variantCode)}</td>
+            <td style="text-align:center; font-weight:bold;">${s.score.toFixed(1)}</td>
+            <td style="text-align:center;">${escapeHtml(getRankInfo(s.score, s.examType === 'ielts').label)}</td>
+            <td style="text-align:center;">${s.tabSwitchCount || 0}</td>
+            <td>${escapeHtml(s.teacherNote || generateAIFeedback(s, 'concise').opening)}</td>
+          </tr>
+        `).join('');
+        const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"/></head><body><table border="1"><tr style="background:#e0e7ff;font-weight:bold;"><th>STT</th><th>Họ và tên</th><th>Lớp</th><th>Tên bài kiểm tra</th><th>Mã đề</th><th>Điểm</th><th>Xếp loại</th><th>Số lần rời tab</th><th>Nhận xét GV / AI</th></tr>${rowsHtml}</table></body></html>`;
+        const blob = new Blob(['\ufeff', xls], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Bang_Diem_Chuan_vnEdu_${new Date().toISOString().slice(0, 10)}.xls`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất bảng điểm Excel chuẩn vnEdu (.xls)!', 'success');
+      });
+
+      if ($('toggle-leaderboard')) {
+        $('toggle-leaderboard').checked = state.settings.showLeaderboard !== false;
+        $('toggle-leaderboard').addEventListener('change', (e) => {
+          state.settings.showLeaderboard = e.target.checked;
+          saveState();
+          showToast(e.target.checked ? 'Đã BẬT Bảng vàng thi đua cho Học sinh!' : 'Đã TẮT Bảng vàng thi đua.', 'info');
+        });
+      }
 
       $('btn-export-csv').addEventListener('click', () => {
         const rows = [['Ho va ten', 'Lop', 'De thi', 'Ma de', 'So cau dung', 'Tong cau', 'Diem', 'Trang thai chung nhan', 'Thoi gian nop']];
@@ -5908,7 +6280,31 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
 
       $('btn-back-lobby-from-result').addEventListener('click', () => switchStudentView('lobby'));
 
+      function renderStudentLeaderboard() {
+        const card = $('s-leaderboard-card');
+        const list = $('s-leaderboard-list');
+        if (!card || !list) return;
+        const enabled = state.settings.showLeaderboard !== false;
+        card.classList.toggle('hidden', !enabled);
+        if (!enabled) return;
+        const top5 = state.submissions
+          .slice()
+          .sort((a, b) => (b.score - a.score) || ((a.timeSpentSec || 9999) - (b.timeSpentSec || 9999)))
+          .slice(0, 5);
+        const medals = ['🥇', '🥈', '🥉', '🏅', '⭐'];
+        list.innerHTML = top5.map((s, idx) => `
+          <div class="p-3 rounded-xl border ${idx === 0 ? 'bg-amber-50/90 border-amber-300' : 'bg-slate-50 border-slate-200'} flex items-center gap-2.5">
+            <div class="text-xl shrink-0">${medals[idx] || '⭐'}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(s.studentName)}</div>
+              <div class="text-[11px] text-slate-500 truncate">Lớp ${escapeHtml(s.studentClass)} • <strong class="text-indigo-700">${s.examType === 'ielts' ? 'Band ' + s.score.toFixed(1) : s.score.toFixed(1) + 'đ'}</strong></div>
+            </div>
+          </div>
+        `).join('') || '<div class="col-span-5 text-xs text-slate-400 text-center py-3">Chưa có bảng xếp hạng — hãy là người đầu tiên ghi tên lên Bảng vàng!</div>';
+      }
+
       function renderStudentLobby() {
+        renderStudentLeaderboard();
         const grid = $('s-open-exams-grid');
         grid.innerHTML = state.exams.map((ex) => `
           <div class="bg-white p-5 rounded-2xl border ${ex.isOpen ? 'border-emerald-200' : 'border-slate-200 opacity-80'} shadow-sm transition flex flex-col justify-between gap-4">
@@ -5981,6 +6377,21 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
         const variant = buildExamVariant(exam, vIdx);
 
         if (state.timerId) clearInterval(state.timerId);
+        const isIeltsExam = exam.examType === 'ielts';
+        const ieltsSkillsPresent = isIeltsExam
+          ? ['IELTS Listening', 'IELTS Reading', 'IELTS Writing', 'IELTS Speaking'].filter((sk) => variant.questions.some((q) => q.skill === sk))
+          : [];
+        const sectionRemainingSec = {};
+        if (isIeltsExam && ieltsSkillsPresent.length) {
+          const pt = exam.ieltsPartTimes || { 'IELTS Listening': 10, 'IELTS Reading': 15, 'IELTS Writing': 20, 'IELTS Speaking': 10 };
+          ieltsSkillsPresent.forEach((sk) => {
+            sectionRemainingSec[sk] = Math.max(1, Number(pt[sk]) || 10) * 60;
+          });
+        }
+        const totalSecCalc = (isIeltsExam && ieltsSkillsPresent.length)
+          ? Object.values(sectionRemainingSec).reduce((a, b) => a + b, 0)
+          : exam.duration * 60;
+
         state.activeAttempt = {
           exam,
           variantCode: variant.variantCode,
@@ -5988,33 +6399,114 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           answers: {},
           flags: {},
           playCounts: {},
-          totalSec: exam.duration * 60,
-          remainingSec: exam.duration * 60
+          speakingAudio: {},
+          speakingDuration: {},
+          tabSwitchCount: 0,
+          lastViolationAt: 0,
+          isIelts: isIeltsExam && ieltsSkillsPresent.length > 0,
+          ieltsSections: ieltsSkillsPresent,
+          activeIeltsSection: ieltsSkillsPresent[0] || '',
+          sectionRemainingSec,
+          totalSec: totalSecCalc,
+          remainingSec: totalSecCalc
         };
 
         $('take-variant-badge').textContent = `Mã đề ${variant.variantCode}`;
+        if ($('take-anticheat-bar')) $('take-anticheat-bar').classList.add('hidden');
         $('take-exam-title').textContent = exam.title;
+        renderIeltsSectionTabs();
         renderTakingQuestions();
         updateTakingProgress();
         switchStudentView('taking');
 
         state.timerId = setInterval(() => {
           if (!state.activeAttempt) { clearInterval(state.timerId); return; }
-          state.activeAttempt.remainingSec--;
-          const m = Math.floor(Math.max(0, state.activeAttempt.remainingSec) / 60);
-          const s = Math.max(0, state.activeAttempt.remainingSec) % 60;
-          $('take-timer-text').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-          if (state.activeAttempt.remainingSec <= 60) {
-            $('take-timer-box').className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 font-mono font-bold text-sm animate-pulse';
-          }
-          if (state.activeAttempt.remainingSec <= 0) {
-            clearInterval(state.timerId);
-            showToast('Hết thời gian làm bài! Hệ thống tự động nộp bài.', 'warning');
-            finalizeSubmission();
+          const att = state.activeAttempt;
+          if (att.isIelts && att.activeIeltsSection) {
+            const curSec = att.sectionRemainingSec[att.activeIeltsSection] || 0;
+            if (curSec > 0) {
+              att.sectionRemainingSec[att.activeIeltsSection] = curSec - 1;
+            }
+            att.remainingSec = Object.values(att.sectionRemainingSec).reduce((a, b) => a + b, 0);
+            const curLeft = att.sectionRemainingSec[att.activeIeltsSection];
+            const cm = Math.floor(Math.max(0, curLeft) / 60);
+            const cs = Math.max(0, curLeft) % 60;
+            $('take-timer-text').textContent = `${String(cm).padStart(2, '0')}:${String(cs).padStart(2, '0')}`;
+            const tabTimeEl = $('ielts-tab-time-' + att.activeIeltsSection.replace(/\s+/g, '-'));
+            if (tabTimeEl) tabTimeEl.textContent = `${String(cm).padStart(2, '0')}:${String(cs).padStart(2, '0')}`;
+
+            if (curLeft <= 60 && curLeft > 0) {
+              $('take-timer-box').className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 font-mono font-bold text-sm animate-pulse';
+            } else {
+              $('take-timer-box').className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-mono font-bold text-sm';
+            }
+
+            if (curLeft === 0) {
+              const nextOpen = att.ieltsSections.find((sk) => att.sectionRemainingSec[sk] > 0);
+              if (nextOpen) {
+                att.activeIeltsSection = nextOpen;
+                showToast(`Đã hết giờ phần trước — tự động chuyển sang ${nextOpen}!`, 'warning');
+                renderIeltsSectionTabs();
+                renderTakingQuestions();
+              } else {
+                clearInterval(state.timerId);
+                showToast('Đã hết thời gian tất cả các phần IELTS! Hệ thống tự động nộp bài.', 'warning');
+                finalizeSubmission();
+              }
+            }
+          } else {
+            att.remainingSec--;
+            const m = Math.floor(Math.max(0, att.remainingSec) / 60);
+            const s = Math.max(0, att.remainingSec) % 60;
+            $('take-timer-text').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            if (att.remainingSec <= 60) {
+              $('take-timer-box').className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 font-mono font-bold text-sm animate-pulse';
+            }
+            if (att.remainingSec <= 0) {
+              clearInterval(state.timerId);
+              showToast('Hết thời gian làm bài! Hệ thống tự động nộp bài.', 'warning');
+              finalizeSubmission();
+            }
           }
         }, 1000);
         $('take-timer-text').textContent = `${String(exam.duration).padStart(2, '0')}:00`;
         $('take-timer-box').className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-mono font-bold text-sm';
+      }
+
+      function renderIeltsSectionTabs() {
+        const bar = $('take-ielts-section-bar');
+        const tabs = $('take-ielts-section-tabs');
+        const att = state.activeAttempt;
+        if (!bar || !tabs) return;
+        if (!att || !att.isIelts) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        tabs.innerHTML = att.ieltsSections.map((sk) => {
+          const left = att.sectionRemainingSec[sk] || 0;
+          const m = Math.floor(left / 60);
+          const s = left % 60;
+          const active = att.activeIeltsSection === sk;
+          const expired = left <= 0;
+          const safeId = sk.replace(/\s+/g, '-');
+          return `
+            <button type="button" data-ielts-sec="${escapeHtml(sk)}" ${expired ? 'disabled' : ''} class="ielts-sec-tab-btn px-3 py-2 rounded-xl border text-left transition flex items-center justify-between gap-2 ${active ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : expired ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-violet-50/60 hover:bg-violet-100 text-violet-900 border-violet-200'}">
+              <span class="text-xs font-bold truncate">${escapeHtml(sk.replace('IELTS ', ''))}</span>
+              <span id="ielts-tab-time-${safeId}" class="font-mono text-xs font-extrabold shrink-0">${expired ? 'Hết giờ' : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`}</span>
+            </button>
+          `;
+        }).join('');
+
+        tabs.querySelectorAll('.ielts-sec-tab-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const sk = b.dataset.ieltsSec;
+            if (!state.activeAttempt || (state.activeAttempt.sectionRemainingSec[sk] || 0) <= 0) return;
+            state.activeAttempt.activeIeltsSection = sk;
+            renderIeltsSectionTabs();
+            renderTakingQuestions();
+          });
+        });
       }
 
       function renderTakingQuestions() {
@@ -6036,7 +6528,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           const chosen = att.answers[idx];
           const flagged = Boolean(att.flags[idx]);
           return `
-            <div id="take-q-card-${idx}" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div id="take-q-card-${idx}" class="${att.isIelts && q.skill !== att.activeIeltsSection ? 'hidden ' : ''}bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               ${passageHtml}
               <div class="flex items-start justify-between gap-3 mb-3">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -6047,7 +6539,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                   ${flagged ? '★ Đã đánh dấu' : '☆ Đánh dấu'}
                 </button>
               </div>
-              ${(q.audioDataUrl || q.audioScript) ? `
+              ${(isListeningSkill(q.skill) && (q.audioDataUrl || q.audioScript)) ? `
                 <div class="mb-4 p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
                   <div class="flex items-center justify-between flex-wrap gap-2">
                     <div class="flex items-center gap-2 text-xs font-bold text-sky-900">
@@ -6089,17 +6581,26 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                   <textarea rows="7" data-text-q="${idx}" class="take-text-input w-full p-3.5 rounded-xl border border-slate-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm leading-relaxed" placeholder="Write your IELTS essay here in English (Introduction, Body paragraphs, Conclusion)...">${escapeHtml(typeof chosen === 'string' ? chosen : '')}</textarea>
                 </div>
               ` : q.qType === 'speaking' ? `
-                <div class="space-y-2.5">
+                <div class="space-y-2.5 p-3.5 rounded-2xl bg-rose-50/50 border border-rose-200">
                   <div class="flex items-center justify-between flex-wrap gap-2">
-                    <div class="flex items-center gap-2">
-                      <button type="button" data-mic-q="${idx}" class="take-mic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
-                        🎙️ Bắt đầu nói (Thu âm Micro)
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <button type="button" data-mic-q="${idx}" id="btn-rec-start-${idx}" class="take-mic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                        🎙️ Bắt đầu ghi âm bài nói
                       </button>
-                      <span id="mic-status-${idx}" class="text-xs text-slate-500">Hỗ trợ nhận diện giọng nói Tiếng Anh trực tiếp</span>
+                      <button type="button" data-mic-stop="${idx}" id="btn-rec-stop-${idx}" class="take-mic-stop-btn hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+                        ■ Dừng ghi âm (<span id="rec-timer-${idx}">00:00</span>)
+                      </button>
+                      <span id="mic-status-${idx}" class="text-xs text-slate-600 font-medium">${(att.speakingAudio && att.speakingAudio[idx]) ? '✓ Đã ghi âm (' + (att.speakingDuration?.[idx] || 0) + ' giây) — AI sẽ tự chấm bài nói khi nộp.' : 'Bấm Ghi âm để đọc/nói bằng Tiếng Anh (tự ghi âm + chuyển văn bản)'}</span>
                     </div>
-                    <span id="wc-q-${idx}" class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-violet-50 text-violet-800">${countWords(chosen || '')} từ</span>
+                    <span id="wc-q-${idx}" class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-violet-100 text-violet-800">${countWords(chosen || '')} từ</span>
                   </div>
-                  <textarea rows="5" data-text-q="${idx}" id="speaking-ta-${idx}" class="take-text-input w-full p-3.5 rounded-xl border border-slate-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm leading-relaxed" placeholder="Bấm nút Thu âm Micro để nói bằng Tiếng Anh (hệ thống tự chuyển thành văn bản) hoặc gõ câu trả lời Speaking của bạn tại đây...">${escapeHtml(typeof chosen === 'string' ? chosen : '')}</textarea>
+                  ${(att.speakingAudio && att.speakingAudio[idx]) ? `
+                    <div class="p-2.5 rounded-xl bg-white border border-rose-200 space-y-1">
+                      <div class="text-[11px] font-bold text-rose-800">🔊 Bản ghi âm bài nói của bạn (${att.speakingDuration?.[idx] || 0} giây):</div>
+                      <audio controls src="${att.speakingAudio[idx]}" class="w-full h-9"></audio>
+                    </div>
+                  ` : ''}
+                  <textarea rows="4" data-text-q="${idx}" id="speaking-ta-${idx}" class="take-text-input w-full p-3 rounded-xl border border-slate-200 bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm leading-relaxed" placeholder="Nội dung bài nói của bạn sẽ tự động hiện tại đây khi ghi âm (bạn cũng có thể chỉnh sửa hoặc gõ trực tiếp)...">${escapeHtml(typeof chosen === 'string' ? chosen : '')}</textarea>
                 </div>
               ` : `
                 <div class="space-y-2">
@@ -6182,35 +6683,109 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           });
         });
 
+        let activeMediaRecorder = null;
+        let activeSpeechRec = null;
+        let activeRecTimer = null;
+
+        function stopActiveRecording() {
+          if (activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; }
+          if (activeSpeechRec) { try { activeSpeechRec.stop(); } catch (e) {} activeSpeechRec = null; }
+          if (activeMediaRecorder && activeMediaRecorder.state !== 'inactive') {
+            try { activeMediaRecorder.stop(); } catch (e) {}
+          }
+        }
+
         container.querySelectorAll('.take-mic-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const qi = Number(btn.dataset.micQ);
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const stopBtn = $('btn-rec-stop-' + qi);
+            const timerEl = $('rec-timer-' + qi);
             const statusEl = $('mic-status-' + qi);
-            if (!SpeechRec) {
-              showToast('Trình duyệt không hỗ trợ thu âm trực tiếp. Bạn có thể gõ câu trả lời Speaking vào ô bên dưới để AI chấm điểm!', 'warning');
+            stopActiveRecording();
+
+            let sec = 0;
+            btn.classList.add('hidden');
+            if (stopBtn) stopBtn.classList.remove('hidden');
+            if (statusEl) statusEl.textContent = '🔴 Đang ghi âm giọng nói Tiếng Anh của bạn... (Nói rõ ràng vào Micro)';
+
+            activeRecTimer = setInterval(() => {
+              sec++;
+              if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            }, 1000);
+
+            // 1. Ghi âm thật bằng MediaRecorder API để lưu audio nghe lại & cho Gemini nghe trực tiếp
+            try {
+              if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chunks = [];
+                const mr = new MediaRecorder(stream);
+                activeMediaRecorder = mr;
+                mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+                mr.onstop = () => {
+                  stream.getTracks().forEach((tr) => tr.stop());
+                  if (chunks.length) {
+                    const mimeType = mr.mimeType || 'audio/webm';
+                    const blob = new Blob(chunks, { type: mimeType });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                      if (state.activeAttempt) {
+                        state.activeAttempt.speakingAudio[qi] = reader.result;
+                        state.activeAttempt.speakingDuration[qi] = Math.max(1, sec);
+                        if (!state.activeAttempt.answers[qi]) {
+                          state.activeAttempt.answers[qi] = '[Audio Recorded]';
+                        }
+                        saveActiveAttemptSnapshot();
+                        renderTakingQuestions();
+                        updateTakingProgress();
+                        showToast(`Đã lưu bản ghi âm (${Math.max(1, sec)} giây)!`, 'success');
+                      }
+                    };
+                    reader.readAsDataURL(blob);
+                  } else {
+                    btn.classList.remove('hidden');
+                    if (stopBtn) stopBtn.classList.add('hidden');
+                  }
+                };
+                mr.start();
+              }
+            } catch (err) {
+              if (statusEl) statusEl.textContent = 'Không truy cập được Micro để ghi âm. Bạn vẫn có thể gõ câu trả lời Speaking vào ô bên dưới.';
+              btn.classList.remove('hidden');
+              if (stopBtn) stopBtn.classList.add('hidden');
+              if (activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; }
               return;
             }
-            const rec = new SpeechRec();
-            rec.lang = 'en-US';
-            rec.interimResults = false;
-            rec.maxAlternatives = 1;
-            if (statusEl) statusEl.textContent = '🔴 Đang lắng nghe giọng nói Tiếng Anh của bạn...';
-            btn.disabled = true;
-            rec.onresult = (ev) => {
-              const transcript = ev.results[0][0].transcript;
-              const ta = $('speaking-ta-' + qi);
-              if (ta) {
-                ta.value = (ta.value ? ta.value + ' ' : '') + transcript;
-                ta.dispatchEvent(new Event('input'));
-              }
-              if (statusEl) statusEl.textContent = '✓ Đã ghi nhận giọng nói! Bạn có thể bấm nói tiếp hoặc chỉnh sửa.';
-            };
-            rec.onerror = () => {
-              if (statusEl) statusEl.textContent = 'Không thể truy cập Micro. Vui lòng gõ câu trả lời vào ô bên dưới.';
-            };
-            rec.onend = () => { btn.disabled = false; };
-            try { rec.start(); } catch (e) { btn.disabled = false; }
+
+            // 2. Chạy song song SpeechRecognition để tự chuyển bài nói thành văn bản (Transcript)
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRec) {
+              try {
+                const rec = new SpeechRec();
+                activeSpeechRec = rec;
+                rec.lang = 'en-US';
+                rec.continuous = true;
+                rec.interimResults = false;
+                rec.onresult = (ev) => {
+                  let newTxt = '';
+                  for (let r = ev.resultIndex; r < ev.results.length; r++) {
+                    if (ev.results[r].isFinal) newTxt += ev.results[r][0].transcript + ' ';
+                  }
+                  const ta = $('speaking-ta-' + qi);
+                  if (ta && newTxt.trim()) {
+                    const cur = ta.value === '[Audio Recorded]' ? '' : ta.value;
+                    ta.value = (cur ? cur + ' ' : '') + newTxt.trim();
+                    ta.dispatchEvent(new Event('input'));
+                  }
+                };
+                rec.start();
+              } catch (e) {}
+            }
+          });
+        });
+
+        container.querySelectorAll('.take-mic-stop-btn').forEach((sBtn) => {
+          sBtn.addEventListener('click', () => {
+            stopActiveRecording();
           });
         });
       }
@@ -6233,7 +6808,16 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
 
         nav.querySelectorAll('.jump-q-btn').forEach((b) => {
           b.addEventListener('click', () => {
-            const target = $('take-q-card-' + b.dataset.jumpQ);
+            const qi = Number(b.dataset.jumpQ);
+            if (state.activeAttempt && state.activeAttempt.isIelts) {
+              const qSkill = state.activeAttempt.questions[qi]?.skill;
+              if (qSkill && (state.activeAttempt.sectionRemainingSec[qSkill] || 0) > 0 && state.activeAttempt.activeIeltsSection !== qSkill) {
+                state.activeAttempt.activeIeltsSection = qSkill;
+                renderIeltsSectionTabs();
+                renderTakingQuestions();
+              }
+            }
+            const target = $('take-q-card-' + qi);
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
           });
         });
@@ -6293,7 +6877,10 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           }
 
           if (q.qType === 'speaking') {
-            const evalRes = evaluateIeltsSpeakingAI(typeof chosen === 'string' ? chosen : '');
+            const recAudio = (att.speakingAudio && att.speakingAudio[idx]) || '';
+            const recDur = (att.speakingDuration && att.speakingDuration[idx]) || 0;
+            const rawSpkText = (typeof chosen === 'string' && chosen !== '[Audio Recorded]') ? chosen : '';
+            const evalRes = evaluateIeltsSpeakingAI(rawSpkText, recDur, Boolean(recAudio));
             const ok = evalRes.band >= 6.0;
             if (ok) { correctCount++; skillStats[sk][0]++; }
             ieltsBands['Speaking'] = evalRes.band;
@@ -6304,7 +6891,9 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
               audioScript: q.audioScript || '',
               ipaText: q.ipaText || '',
               audioAccent: q.audioAccent || 'en-GB',
-              studentText: typeof chosen === 'string' ? chosen : '',
+              studentText: rawSpkText,
+              studentAudioDataUrl: recAudio,
+              speakingDurationSec: recDur,
               ieltsBand: evalRes.band,
               rubricDetails: evalRes.rubricDetails || null,
               criteria: evalRes.criteria || null,
@@ -6360,6 +6949,8 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           timeSpentSec: att.totalSec - att.remainingSec,
           submittedAt: nowStr,
           passed,
+          tabSwitchCount: att.tabSwitchCount || 0,
+          teacherNote: '',
           certSent: false,
           certEmail: '',
           skillStats,
@@ -6460,6 +7051,16 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
           `;
         }).join('');
 
+        const tNoteBox = $('res-teacher-note-box');
+        if (tNoteBox) {
+          if (sub.teacherNote) {
+            tNoteBox.classList.remove('hidden');
+            tNoteBox.innerHTML = `<strong>👩‍🏫 Lời phê của Giáo viên:</strong> ${escapeHtml(sub.teacherNote)}`;
+          } else {
+            tNoteBox.classList.add('hidden');
+          }
+        }
+
         // Certificate preview
         populateCertificateDOM(sub);
         $('cert-eligibility-note').textContent = sub.passed
@@ -6501,7 +7102,13 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                     <button type="button" data-deep-ai="${d.num - 1}" class="deep-ai-review-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition">✨ AI Gemini Sửa chi tiết từng câu</button>
                   </div>
                 </div>
-                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(d.studentText || '(Bỏ trống)')}</div>
+                ${d.studentAudioDataUrl ? `
+                  <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 space-y-1">
+                    <div class="text-[11px] font-bold text-rose-800">🎙️ Bản ghi âm bài đọc / bài nói của học sinh (${d.speakingDurationSec || 0} giây):</div>
+                    <audio controls src="${d.studentAudioDataUrl}" class="w-full h-9"></audio>
+                  </div>
+                ` : ''}
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(d.studentText || (d.studentAudioDataUrl ? '(Học sinh nộp bản ghi âm trực tiếp — bấm nút AI Gemini ở trên để nghe và chấm phát âm)' : '(Bỏ trống)'))}</div>
                 ${d.rubricDetails ? `
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     ${Object.entries(d.rubricDetails).filter(([k]) => ['TR','CC','LR','GRA','FC','PR'].includes(k)).map(([k, txt]) => {
@@ -6534,7 +7141,7 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
                 }).join('')}
               </div>
             `}
-            ${(d.audioScript || d.audioDataUrl) ? `
+            ${(isListeningSkill(d.skill) && (d.audioScript || d.audioDataUrl)) ? `
               <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200 text-xs space-y-1.5">
                 <div class="flex items-center justify-between flex-wrap gap-2">
                   <span class="font-bold text-sky-900">🎧 Listening Transcript &amp; Phiên âm chuẩn IPA</span>
@@ -6570,8 +7177,8 @@ ${(raw || JSON.stringify(baseQs)).slice(0, 10000)}`;
             const item = sub.details[idx];
             const outEl = $('deep-ai-out-' + idx);
             if (!item || !outEl) return;
-            if (!item.studentText || item.studentText.trim().length < 10) {
-              showToast('Chưa có bài viết/câu trả lời đủ dài để AI sửa chi tiết.', 'warning');
+            if ((!item.studentText || item.studentText.trim().length < 10) && !item.studentAudioDataUrl) {
+              showToast('Chưa có bài viết hoặc bản ghi âm bài nói để AI chấm chi tiết.', 'warning');
               return;
             }
             outEl.classList.remove('hidden');
@@ -6593,7 +7200,16 @@ Trình bày rõ 4 mục:
                   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    body: JSON.stringify({
+                      contents: [{
+                        parts: item.studentAudioDataUrl && item.studentAudioDataUrl.includes(',')
+                          ? [
+                              { inline_data: { mime_type: (item.studentAudioDataUrl.match(/^data:([^;]+);/) || [])[1] || 'audio/webm', data: item.studentAudioDataUrl.split(',')[1] } },
+                              { text: prompt + '\nLưu ý quan trọng: Hãy NGHE TRỰC TIẾP file ghi âm đính kèm của học sinh để nhận xét chi tiết phát âm (âm cuối, trọng âm từ, ngữ điệu, độ trôi chảy) kèm phiên âm IPA cho những từ học sinh đọc chưa chuẩn!' }
+                            ]
+                          : [{ text: prompt }]
+                      }]
+                    })
                   });
                   if (r.ok) {
                     const d = await r.json();
@@ -6674,7 +7290,85 @@ ${txt.trim()}`;
         }
       }
 
-            $('btn-export-offline-sub').addEventListener('click', () => {
+                  // ---------- SMART MISTAKE FLASHCARDS MODAL ----------
+      $('btn-open-flashcards').addEventListener('click', () => {
+        const sub = state.activeResult;
+        if (!sub || !sub.details || !sub.details.length) {
+          showToast('Chưa có chi tiết câu hỏi để tạo Flashcard.', 'info');
+          return;
+        }
+        const wrongItems = sub.details.filter((d) => !d.isCorrect);
+        const cards = wrongItems.length ? wrongItems : sub.details.slice(0, 6);
+        let curIdx = 0;
+        let flipped = false;
+
+        const renderCardHtml = () => {
+          const c = cards[curIdx];
+          const ansText = (c.qType === 'writing' || c.qType === 'speaking')
+            ? 'Gợi ý học thuật chuẩn Band 7.5+'
+            : `${LETTERS[c.answerIndex]}. ${c.options[c.answerIndex] || ''}`;
+          return `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="font-bold text-violet-700">${wrongItems.length ? 'Ôn tập câu làm sai' : 'Ôn tập tổng hợp'} • Thẻ ${curIdx + 1}/${cards.length}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHtml(c.skill)}</span>
+              </div>
+              <div id="fc-card-surface" class="cursor-pointer min-h-[190px] p-6 rounded-2xl border-2 transition flex flex-col justify-center items-center text-center ${flipped ? 'bg-emerald-50 border-emerald-300' : 'bg-indigo-50/70 border-indigo-200 hover:border-indigo-400'}">
+                ${!flipped
+                  ? `<div class="text-[11px] uppercase tracking-wider font-bold text-indigo-600 mb-2">Mặt trước — Bấm vào thẻ để lật đáp án</div>
+                     <div class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${c.questionText}</div>`
+                  : `<div class="text-[11px] uppercase tracking-wider font-bold text-emerald-700 mb-2">Mặt sau — Đáp án &amp; Ghi nhớ AI</div>
+                     <div class="text-base font-extrabold text-emerald-900 mb-2">${escapeHtml(ansText)}</div>
+                     <div class="text-xs text-slate-700 leading-relaxed">${escapeHtml(c.aiExplanation)}</div>`
+                }
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" id="fc-prev" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">← Thẻ trước</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="fc-speak" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">🔊 Nghe phát âm</button>
+                  <button type="button" id="fc-flip" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Lật thẻ</button>
+                </div>
+                <button type="button" id="fc-next" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Thẻ sau →</button>
+              </div>
+            </div>
+          `;
+        };
+
+        const mountFlashcard = () => {
+          openModal('🃏 Sổ tay Flashcard ôn tập thông minh', renderCardHtml());
+          const surf = $('fc-card-surface');
+          if (surf) surf.addEventListener('click', () => { flipped = !flipped; mountFlashcard(); });
+          if ($('fc-flip')) $('fc-flip').addEventListener('click', () => { flipped = !flipped; mountFlashcard(); });
+          if ($('fc-prev')) $('fc-prev').addEventListener('click', () => { curIdx = (curIdx - 1 + cards.length) % cards.length; flipped = false; mountFlashcard(); });
+          if ($('fc-next')) $('fc-next').addEventListener('click', () => { curIdx = (curIdx + 1) % cards.length; flipped = false; mountFlashcard(); });
+          if ($('fc-speak')) $('fc-speak').addEventListener('click', () => {
+            const c = cards[curIdx];
+            const txt = c.audioScript || (c.options && c.options[c.answerIndex]) || c.questionText.replace(/<[^>]+>/g, ' ');
+            speakAIText(txt, 'female-gb', 0.92);
+          });
+        };
+        mountFlashcard();
+      });
+
+      // Anti-Cheat Proctor: phát hiện học sinh rời tab trong lúc đang làm bài thi
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.activeAttempt && state.studentView === 'taking') {
+          const now = Date.now();
+          if (now - (state.activeAttempt.lastViolationAt || 0) > 1500) {
+            state.activeAttempt.lastViolationAt = now;
+            state.activeAttempt.tabSwitchCount = (state.activeAttempt.tabSwitchCount || 0) + 1;
+            const bar = $('take-anticheat-bar');
+            const txt = $('take-anticheat-text');
+            if (bar && txt) {
+              bar.classList.remove('hidden');
+              txt.textContent = `⚠️ Cảnh báo giám sát: Bạn đã rời khỏi màn hình phòng thi ${state.activeAttempt.tabSwitchCount} lần!`;
+            }
+            showToast(`⚠️ Phát hiện rời phòng thi (${state.activeAttempt.tabSwitchCount} lần) — đã ghi nhận gửi Giáo viên!`, 'error');
+          }
+        }
+      });
+
+      $('btn-export-offline-sub').addEventListener('click', () => {
         if (!state.activeResult) return;
         const blob = new Blob([JSON.stringify({ exportedOffline: true, submission: state.activeResult }, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -6843,6 +7537,11 @@ ${txt.trim()}`;
       window.addEventListener('DOMContentLoaded', () => {
         try {
           const params = new URLSearchParams(window.location.search);
+          const pinParam = params.get('pin');
+          if (pinParam && $('s-pin-input')) {
+            $('s-pin-input').value = pinParam.toUpperCase();
+            updateLoginRoleUI('student');
+          }
           const sheetParam = params.get('sheet');
           if (sheetParam && sheetParam.startsWith('https://script.google.com/')) {
             state.settings.sheetsWebAppUrl = sheetParam;
@@ -6878,6 +7577,46 @@ ${txt.trim()}`;
         if (navigator.onLine !== false && getOfflineQueue().length > 0) {
           flushOfflineSyncQueue(true);
         }
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+
+        const installBtn = $('btn-install-pwa');
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              if (choice && choice.outcome === 'accepted') {
+                showToast('Đang cài đặt EngExam AI Studio thành App trên thiết bị của bạn!', 'success');
+              }
+              return;
+            }
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            openModal('Hướng dẫn cài EngExam AI thành App trên thiết bị', isIos
+              ? `<div class="space-y-2 text-sm">
+                   <p>Trên <strong>iPhone / iPad (Safari)</strong>, bạn cài thành App chỉ với 2 chạm:</p>
+                   <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+                     <li>Bấm biểu tượng <strong>Chia sẻ (Share ⬆️)</strong> ở thanh dưới cùng của Safari.</li>
+                     <li>Kéo xuống chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</li>
+                   </ol>
+                   <p class="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">Sau khi thêm, biểu tượng <strong>EngExam AI</strong> sẽ xuất hiện ngay trên màn hình chính và mở full màn hình như ứng dụng cài từ App Store!</p>
+                 </div>`
+              : `<div class="space-y-2 text-sm">
+                   <p>Trên <strong>Android (Chrome)</strong> hoặc <strong>Máy tính (Chrome / Edge)</strong>:</p>
+                   <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+                     <li>Mở trang web bằng <strong>Chrome</strong> hoặc <strong>Edge</strong> (tại địa chỉ GitHub Pages <code>https://...</code>).</li>
+                     <li>Bấm menu <strong>⋮ (3 chấm góc phải)</strong> → chọn <strong>Cài đặt ứng dụng (Install app)</strong> hoặc <strong>Thêm vào màn hình chính</strong>.</li>
+                   </ol>
+                   <p class="text-xs text-indigo-700 bg-indigo-50 p-2.5 rounded-xl border border-indigo-200">Ứng dụng sẽ tự tạo icon ngoài màn hình, chạy độc lập không có thanh địa chỉ và hỗ trợ làm bài khi mất mạng!</p>
+                 </div>`
+            );
+          });
+        }
+
         try {
           if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !location.hostname.includes('googleusercontent')) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
