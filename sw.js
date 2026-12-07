@@ -1,5 +1,5 @@
-// Service Worker cho EngExam AI Studio — Hỗ trợ mở trang và làm bài Offline trên GitHub Pages
-const CACHE_NAME = 'engexam-ai-offline-v1';
+// Service Worker cho EngExam AI Studio — Network-First cho HTML (luôn nhận bản mới khi có mạng) + Offline Cache
+const CACHE_NAME = 'engexam-ai-offline-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,30 +14,55 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u)))).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  // Không cache API động (Google Sheets Apps Script & Gemini API)
-  if (req.url.includes('script.google.com') || req.url.includes('generativelanguage.googleapis.com')) return;
+  const url = req.url || '';
+  // Không cache API Google Sheets / Gemini
+  if (url.includes('script.google.com') || url.includes('generativelanguage.googleapis.com')) return;
+
+  // Network-First cho trang HTML / index.html để luôn cập nhật ngay khi tải bản mới lên GitHub
+  const isDoc = req.mode === 'navigate' || url.endsWith('/') || url.endsWith('.html');
+  if (isDoc) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-First + revalidate nền cho thư viện CDN & icon
   event.respondWith(
-    fetch(req)
-      .then((res) => {
+    caches.match(req).then((cached) => {
+      const net = fetch(req).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      }).catch(() => cached);
+      return cached || net;
+    })
   );
 });
